@@ -1,0 +1,67 @@
+(* 顶层文档 *)
+Document       ::= Block*
+
+Block          ::= ContainerBlock
+                 | LeafBlock
+                 | BLANK_LINE
+
+(* ==================== 容器块 ==================== *)
+ContainerBlock ::= BlockQuote
+                 | Callout
+                 | List
+
+(* 引用块：通过“剥离行首 > ”投影出子文档，从而自然支持多层嵌套 *)
+BlockQuote     ::= BQ_LINE+
+                   ⟨ strip_prefix('>' ' '?) ⊢ Document ⟩
+
+(* Callout 提示框：首行带 [!type] 标记的特殊引用块，如 [!tip]、[!warning] *)
+Callout        ::= CALLOUT_HEADER BQ_LINE*
+                   ⟨ header = '>' ' '+ '[!' IDENT ']' EOL;
+                     body_lines via strip_prefix('>' ' '?) ⊢ Document ⟩
+
+(* 列表：同类型列表项的连续序列（有序/无序、松散/紧凑由项间空行判定） *)
+List           ::= ListItem+
+                   ⟨ same_list_kind(ListItem*) ⟩
+
+(* 列表项：标记后的内容及满足缩进宽度的续行，剥离基准缩进后递归归约为 Document *)
+ListItem       ::= LIST_MARKER_LINE IndentedLine*
+                   ⟨ indent(IndentedLine) >= content_col(LIST_MARKER_LINE);
+                     strip_indent ⊢ Document ⟩
+
+(* ==================== 叶子块 ==================== *)
+LeafBlock      ::= AtxHeading
+                 | ThematicBreak
+                 | FencedCode
+                 | DisplayMath
+                 | GfmTable
+                 | Paragraph
+
+(* ATX 标题：1~6 个 # 后至少跟一个空白或行尾 *)
+AtxHeading     ::= ATX_HASHES SPACE+ INLINE_PAYLOAD? OPT_CLOSING_HASHES EOL
+                   ⟨ 1 <= len(ATX_HASHES) <= 6 ⟩
+
+(* 分隔线：3 个及以上同类符号（- / * / _），中间允许空格 *)
+ThematicBreak  ::= ('-' | '*' | '_'){3,} EOL
+
+(* 围栏代码块：支持 ``` 或 ~~~，闭合围栏长度 >= 开启长度 *)
+FencedCode     ::= FENCE_OPEN INFO_STRING? EOL RAW_LINE* FENCE_CLOSE?
+                   ⟨ char(FENCE_CLOSE) == char(FENCE_OPEN)
+                     && len(FENCE_CLOSE) >= len(FENCE_OPEN) ⟩
+
+(* 块级 MathJax 公式：独占 $$ ... $$，内部原样保留，不进入 G_inline *)
+DisplayMath    ::= MATH_FENCE_OPEN EOL RAW_LINE* MATH_FENCE_CLOSE?
+                   ⟨ MATH_FENCE_OPEN == '$$' && MATH_FENCE_CLOSE == '$$' ⟩
+
+(* GFM 管道表格：必须由“表头行 + 分隔对齐行”两行前瞻确认 *)
+GfmTable       ::= TableRow TableDelimRow TableRow*
+                   ⟨ col_count(TableRow[0]) == col_count(TableDelimRow) ⟩
+
+TableRow       ::= '|'? Cell ('|' Cell)* '|'? EOL
+                   ⟨ '|' 不位于反引号、行内 $...$ 或转义 \| 内部 ⟩
+
+TableDelimRow  ::= '|'? ColAlign ('|' ColAlign)* '|'? EOL
+ColAlign       ::= SPACE* ':'? '-'+ ':'? SPACE*
+
+(* 段落：连续非空、非块级中断起始符的普通文本行 *)
+Paragraph      ::= PARA_LINE+
+                   ⟨ !starts_interrupting_block(PARA_LINE) ⟩
