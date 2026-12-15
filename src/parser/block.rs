@@ -263,7 +263,7 @@ where
             }
             LeafStart::AtxHeading { level, content } => {
                 let inlines = (self.parse_inline)(content);
-                self.attach_block(Block::Heading { level, inlines });
+                self.attach_block(Block::Heading { level, id: None, inlines });
             }
             LeafStart::DisplayMathSingleLine { content } => {
                 self.attach_block(Block::DisplayMath {
@@ -306,7 +306,7 @@ where
     pub fn finish(mut self) -> Document {
         self.close_blocks_above(0);
         match self.stack.pop() {
-            Some(OpenBlock::Document { blocks }) => Document { blocks },
+            Some(OpenBlock::Document { blocks }) => Document::new(blocks),
             _ => unreachable!("栈底必须始终是 Document"),
         }
     }
