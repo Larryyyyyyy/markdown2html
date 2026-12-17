@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title></title>
+  <style>
+:root {
+  --bg: #ffffff;
+  --fg: #1f2328;
+  --muted: #59636e;
+  --border: #d0d7de;
+  --code-bg: #f6f8fa;
+  --accent: #0969da;
+  --tip-border: #1a7f37;
+  --tip-bg: #dafbe133;
+  --warn-border: #9a6700;
+  --warn-bg: #fff8c566;
+  --important-border: #8250df;
+  --important-bg: #fbefff66;
+  --caution-border: #cf222e;
+  --caution-bg: #ffebe966;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.7;
+  color: var(--fg);
+  background: var(--bg);
+}
+.layout {
+  display: flex;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  gap: 2.5rem;
+}
+.toc {
+  width: 240px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 1.5rem;
+  align-self: flex-start;
+  max-height: calc(100vh - 3rem);
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+  padding-right: 1rem;
+  font-size: 0.88rem;
+}
+.toc-title { font-weight: 600; margin-bottom: 0.6rem; color: var(--fg); }
+.toc ul { list-style: none; padding: 0; margin: 0; }
+.toc li { margin: 0.25rem 0; }
+.toc a { color: var(--muted); text-decoration: none; }
+.toc a:hover { color: var(--accent); }
+.toc-l2 { padding-left: 0.75rem; }
+.toc-l3 { padding-left: 1.5rem; }
+.toc-l4 { padding-left: 2.25rem; }
+.markdown-body { flex: 1; min-width: 0; }
+.markdown-body h1, .markdown-body h2 {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.3em;
+  margin-top: 1.8em;
+}
+.markdown-body h3 { margin-top: 1.4em; }
+.markdown-body p { margin: 0.8em 0; }
+.markdown-body blockquote {
+  margin: 1rem 0;
+  padding: 0.25rem 1rem;
+  color: var(--muted);
+  border-left: 4px solid var(--border);
+}
+.callout {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--accent);
+  border-radius: 6px;
+  background: var(--code-bg);
+}
+.callout-tip { border-left-color: var(--tip-border); background: var(--tip-bg); }
+.callout-warning { border-left-color: var(--warn-border); background: var(--warn-bg); }
+.callout-important { border-left-color: var(--important-border); background: var(--important-bg); }
+.callout-caution { border-left-color: var(--caution-border); background: var(--caution-bg); }
+.callout-title { font-weight: 700; margin-bottom: 0.4rem; }
+.callout-tip .callout-title { color: var(--tip-border); }
+.callout-warning .callout-title { color: var(--warn-border); }
+.callout-important .callout-title { color: var(--important-border); }
+.callout-caution .callout-title { color: var(--caution-border); }
+.callout-body > :first-child { margin-top: 0; }
+.callout-body > :last-child { margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid var(--border); padding: 0.5rem 0.75rem; }
+thead th { background: var(--code-bg); font-weight: 600; }
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  background: var(--code-bg);
+  padding: 0.15em 0.35em;
+  border-radius: 4px;
+}
+pre {
+  background: var(--code-bg);
+  padding: 1rem;
+  border-radius: 6px;
+  overflow-x: auto;
+}
+pre code { background: none; padding: 0; }
+img { max-width: 100%; height: auto; border-radius: 4px; }
+.math-display { overflow-x: auto; margin: 1rem 0; }
+@media (max-width: 860px) {
+  .layout { flex-direction: column; }
+  .toc { position: static; width: 100%; max-height: none; border-right: none; border-bottom: 1px solid var(--border); padding: 0 0 1rem; }
+}
+</style>
+  <script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['\\(', '\\)']],
+    displayMath: [['\\[', '\\]']],
+    processEscapes: false
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+  }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="toc"><div class="toc-title">目录</div><ul>
+  <li class="toc-l1"><a href="#2-一个简单的语法制导翻译器">2.一个简单的语法制导翻译器</a></li>
+  <li class="toc-l2"><a href="#2-1引言">2.1引言</a></li>
+  <li class="toc-l2"><a href="#2-2语法定义">2.2语法定义</a></li>
+  <li class="toc-l3"><a href="#2-2-1文法定义">2.2.1文法定义</a></li>
+  <li class="toc-l3"><a href="#2-2-2推导">2.2.2推导</a></li>
+  <li class="toc-l3"><a href="#2-2-3语法分析树">2.2.3语法分析树</a></li>
+  <li class="toc-l3"><a href="#2-2-4二义性">2.2.4二义性</a></li>
+  <li class="toc-l3"><a href="#2-2-5运算符的结合性">2.2.5运算符的结合性</a></li>
+  <li class="toc-l3"><a href="#2-2-6运算符的优先级">2.2.6运算符的优先级</a></li>
+  <li class="toc-l3"><a href="#2-2-7练习">2.2.7练习</a></li>
+  <li class="toc-l2"><a href="#2-3语法制导翻译">2.3语法制导翻译</a></li>
+  <li class="toc-l3"><a href="#2-3-1后缀表示">2.3.1后缀表示</a></li>
+  <li class="toc-l3"><a href="#2-3-2综合属性">2.3.2综合属性</a></li>
+  <li class="toc-l3"><a href="#2-3-3简单语法制导定义">2.3.3简单语法制导定义</a></li>
+  <li class="toc-l3"><a href="#2-3-4树的遍历">2.3.4树的遍历</a></li>
+  <li class="toc-l3"><a href="#2-3-5翻译方案">2.3.5翻译方案</a></li>
+  <li class="toc-l3"><a href="#2-3-6练习">2.3.6练习</a></li>
+  <li class="toc-l2"><a href="#2-4语法分析">2.4语法分析</a></li>
+  <li class="toc-l3"><a href="#2-4-1自顶向下分析方法">2.4.1自顶向下分析方法</a></li>
+  <li class="toc-l3"><a href="#2-4-2预测分析法">2.4.2预测分析法</a></li>
+  <li class="toc-l3"><a href="#2-4-3何时使用-epsilon产生式">2.4.3何时使用\epsilon产生式</a></li>
+  <li class="toc-l3"><a href="#2-4-4设计一个预测分析器">2.4.4设计一个预测分析器</a></li>
+  <li class="toc-l3"><a href="#2-4-5左递归">2.4.5左递归</a></li>
+  <li class="toc-l3"><a href="#2-4-6练习">2.4.6练习</a></li>
+  <li class="toc-l2"><a href="#2-5简单表达式的翻译器">2.5简单表达式的翻译器</a></li>
+  <li class="toc-l3"><a href="#2-5-1-抽象语法和具体语法">2.5.1 抽象语法和具体语法</a></li>
+  <li class="toc-l3"><a href="#2-5-2调整翻译方案">2.5.2调整翻译方案</a></li>
+  <li class="toc-l3"><a href="#2-5-3非终结符号的过程">2.5.3非终结符号的过程</a></li>
+  <li class="toc-l3"><a href="#2-5-4翻译器的简化">2.5.4翻译器的简化</a></li>
+  <li class="toc-l2"><a href="#2-6词法分析">2.6词法分析</a></li>
+  <li class="toc-l3"><a href="#2-6-1剔除空白和注释">2.6.1剔除空白和注释</a></li>
+  <li class="toc-l3"><a href="#2-6-2预读">2.6.2预读</a></li>
+  <li class="toc-l3"><a href="#2-6-3常量">2.6.3常量</a></li>
+  <li class="toc-l3"><a href="#2-6-4识别关键字和标识符">2.6.4识别关键字和标识符</a></li>
+  <li class="toc-l3"><a href="#2-6-5词法分析器">2.6.5词法分析器</a></li>
+  <li class="toc-l3"><a href="#2-6-6练习">2.6.6练习</a></li>
+  <li class="toc-l2"><a href="#2-7符号表">2.7符号表</a></li>
+  <li class="toc-l3"><a href="#2-7-1为每个作用域设置一个符号表">2.7.1为每个作用域设置一个符号表</a></li>
+  <li class="toc-l3"><a href="#2-7-2符号表的使用">2.7.2符号表的使用</a></li>
+  <li class="toc-l2"><a href="#2-8生成中间代码">2.8生成中间代码</a></li>
+  <li class="toc-l3"><a href="#2-8-1两种中间表达形式">2.8.1两种中间表达形式</a></li>
+  <li class="toc-l3"><a href="#2-8-2语法树的构造">2.8.2语法树的构造</a></li>
+  <li class="toc-l3"><a href="#2-8-3静态检查">2.8.3静态检查</a></li>
+  <li class="toc-l3"><a href="#2-8-4三地址码">2.8.4三地址码</a></li>
+  <li class="toc-l3"><a href="#2-8-5练习">2.8.5练习</a></li>
+</ul></aside>
+
+    <main class="markdown-body">
+<h1 id="2-一个简单的语法制导翻译器">2.一个简单的语法制导翻译器</h1>
+<p>本章的内容是对本书第3章至第6章中介绍的编译技术的总体介绍。</p>
+<h2 id="2-1引言">2.1引言</h2>
+<p>编译器在分析阶段把一个源程序划分成各个组成部分,  并生成源程序的内部表示形式。这种内部表示称为<strong>中间代码</strong>。</p>
+<p>然后，编译器在合成阶段将这个中间代码翻译成目标程序。 分析阶段的工作是围绕着待编译语言的<strong>语法</strong>展开的。</p>
+<p>一个程序设计语言的<strong>语法（syntax）</strong>描述了该语言的程序的正确形式，而该语言的<strong>语义（semantics）</strong>则定义了程序的含义，即每个程序在运行时做什么事情。</p>
+<h2 id="2-2语法定义">2.2语法定义</h2>
+<p>我们将介绍一种用于描述程序设计语言语法的表示方法<strong>上下文无关文法</strong>，或简称<strong>文法</strong>。在本书中，文法将被用于组织编译器前端。</p>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<p>以Java中的语句：</p>
+<div class="math-display">\[
+\textbf{if}\ (\text{expresstion})\ \text{statement}\ \textbf{else}\ \text{statement}
+\]</div>
+<p>可以表示为</p>
+<div class="math-display">\[
+stmt\to\textbf{if}\ (expt)\ stmt\ \textbf{else}\ stmt
+\]</div>
+<p>其中的<span class="math-inline">\(\to\)</span>可以读作<strong>可以具有如下形式</strong>。这样的规则称为<strong>产生式（production）</strong>。在一个产生式中，像关键字<span class="math-inline">\(\textbf{if}\)</span>和括号这样的词法元素称为<strong>终结符号（terminal）</strong>。像<span class="math-inline">\(expr\)</span>和<span class="math-inline">\(stmt\)</span>这样的变量表示终结符号的序列，它们称为<strong>非终结符号（nonterminal）</strong>。</p>
+</div>
+</div>
+<h3 id="2-2-1文法定义">2.2.1文法定义</h3>
+<p>一个<strong>上下文无关文法（context-free grammar）</strong>由四个元素组成：</p>
+<ol>
+<li>
+<p>一个<strong>终结符号</strong>集合，它们有时也称为<strong>词法单元</strong>。终结符号是该文法所定义的语言的基本符号的集合。</p>
+<blockquote>
+<p><code>if</code>，<code>+</code>，<code>114514</code>这种不可分割的词。</p>
+</blockquote>
+</li>
+<li>
+<p>一个<strong>非终结符号</strong>集合，它们有时也称为<strong>语法变量</strong>。每个非终结符号表示一个终结符号串的集合。</p>
+<blockquote>
+<p><code>a=b+1</code>，<code>if(a==b)</code>这种可以继续展开的结构。</p>
+</blockquote>
+</li>
+<li>
+<p>一个<strong>产生式</strong>集合，其中每个产生式包括一个称为<strong>产生式头</strong>或<strong>左部</strong>的非终结符号，一个箭头，和一个称为<strong>产生式体</strong>或<strong>右部</strong>的由终结符号及非终结符号组成的序列。产生式主要用来表示某个构造的某种书写形式。如果产生式头非终结符号代表一个构造，那么该产生式体就代表了该构造的一种书写方式。</p>
+</li>
+<li>
+<p>指定一个非终结符号为<strong>开始</strong>符号。</p>
+</li>
+</ol>
+<div class="callout callout-note">
+<div class="callout-title">Note</div>
+<div class="callout-body">
+<p>在编译器中，词法分析器读入源程序中的字符序列，将它们组织为具有词法含义的词素，生成并输出代表这些词素的词法单元序列。</p>
+<p>词法单元由名字和属性值组成：</p>
+<p>词法单元的名字是语法分析器进行语法分析时使用的抽象符号。我们常常把这些词法单元名字称为终结符号，因为它们在描述程序设计语言的文法中是以终结符号的形式出现的。</p>
+<p>如果词法单元具有属性值，那么这个值就是一个指向符号表的指针，符号表中包含了该词法单元的附加信息。这些附加信息不是文法的组成部分，因此在我们讨论语法分析时，通常将词法单元和终结符号当做同义词。</p>
+</div>
+</div>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<p>下面的文法描述了这种表达式的语法。此文法的产生式包括：</p>
+<div class="math-display">\[
+list\to list+digit
+\]</div>
+<div class="math-display">\[
+list\to list-digit
+\]</div>
+<div class="math-display">\[
+list\to digit
+\]</div>
+<div class="math-display">\[
+digit\to 0|1|2|3|4|5|6|7|8|9
+\]</div>
+<p>以非终结符号为头部的三个产生式可以等价地组合为：</p>
+<div class="math-display">\[
+list\to list+digit|list-digit|digit
+\]</div>
+<p>根据我们的习惯，该文法的终结符号包括如下符号：</p>
+<div class="math-display">\[
++-0123456789
+\]</div>
+<p>该文法的非终结符号是斜体名字<span class="math-inline">\(list\)</span>和<span class="math-inline">\(digit\)</span>。因为<span class="math-inline">\(list\)</span>的产生式首先被列出，所以我们知道<span class="math-inline">\(list\)</span>是此文法的开始符号。</p>
+<p>如果某个非终结符号是某个产生式的头部，我们就说该产生式是该非终结符号的产生式。一个终结符号串是由零个或多个终结符号组成的序列。零个终结符号组成的串称为空串，记为<span class="math-inline">\(\epsilon^{\ominus}\)</span>。</p>
+</div>
+</div>
+<h3 id="2-2-2推导">2.2.2推导</h3>
+<p>根据文法推导符号串时，我们首先从开始符号出发，不断将某个非终结符号替换为该非终结符号的某个产生式的体。可以从开始符号推导得到的所有终结符号串的集合称为该文法定义的<strong>语言（language）</strong>。</p>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<p>推导<span class="math-inline">\(9 - 5 + 2\)</span>是一个<span class="math-inline">\(list\)</span>。</p>
+<ol>
+<li>因为<span class="math-inline">\(9\)</span>是<span class="math-inline">\(digit\)</span>，根据<span class="math-inline">\(list\to digit\)</span>，可知<span class="math-inline">\(9\)</span>是<span class="math-inline">\(list\)</span>。</li>
+<li>因为<span class="math-inline">\(5\)</span>是<span class="math-inline">\(digit\)</span>，且<span class="math-inline">\(9\)</span>是<span class="math-inline">\(list\)</span>，同理可知<span class="math-inline">\(9-5\)</span>是<span class="math-inline">\(list\)</span>。</li>
+<li>因为<span class="math-inline">\(2\)</span>是<span class="math-inline">\(digit\)</span>，且<span class="math-inline">\(9-5\)</span>是<span class="math-inline">\(list\)</span>，同理可知<span class="math-inline">\(9-5+2\)</span>也是<span class="math-inline">\(list\)</span>。</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<p>在函数调用中的参数列表中，例如<code>max(x, y)</code>可以构造岀如下产生式的文法：</p>
+<div class="math-display">\[
+call\to\textbf{id}(optparams)
+\]</div>
+<div class="math-display">\[
+optparams\to params|\epsilon
+\]</div>
+<div class="math-display">\[
+params\to params,param|param
+\]</div>
+</div>
+</div>
+<p><strong>语法分析（parsing）</strong>的任务是：接受一个终结符号串作为输入，找岀从文法的开始符号推导出这个串的方法。如果不能从文法的开始符号推导得到该终结符号串，则报告该终结符号串中包含的语法错误。</p>
+<h3 id="2-2-3语法分析树">2.2.3语法分析树</h3>
+<p>给定一个上下文无关文法，该文法的一棵<strong>语法分析树（parse tree）</strong>是具有以下性质的树：</p>
+<ol>
+<li>根结点的标号为文法的开始符号。</li>
+<li>每个叶子结点的标号为一个终结符号或<span class="math-inline">\(\epsilon\)</span>。</li>
+<li>每个内部结点的标号为一个非终结符号。</li>
+<li>如果非终结符号<span class="math-inline">\(A\)</span>是某个内部结点的标号，并且它的子结点的标号从左至右分别为<span class="math-inline">\(X_1,X_2,\dots,X_n\)</span>，那么必然存在产生式<span class="math-inline">\(A\to X_1X_2\dots X_n\)</span>，其中<span class="math-inline">\(X_1,X_2,\dots,X_n\)</span>既可以是终结符号，也可以是非终结符号。作为一个特殊情况，如果<span class="math-inline">\(A\to\epsilon\)</span>是一个产生式，那么一个标号为<span class="math-inline">\(A\)</span>的结点可以只有一个标号为<span class="math-inline">\(\epsilon\)</span>的子结点。</li>
+</ol>
+<p>上一节的例子可以用下面的树表示：</p>
+<p><img src="./pictures/image-20260830111553032.png" alt="image-20260830111553032" /></p>
+<h3 id="2-2-4二义性">2.2.4二义性</h3>
+<p>一个文法可能有多棵语法分析树能够生成同一个给定的终结符号串。这样的文法称为具有<strong>二义性（ambiguous）</strong>。</p>
+<p>这样的符号串通常具有多个含义，我们需要为编译应用设计出没有二义性的文法，或者在使用附加的规则来消除二义性</p>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<p>把前例改成</p>
+<div class="math-display">\[
+string\to string+string|string-string|0|1|2|3|4|5|6|7|8|9
+\]</div>
+<p><img src="./pictures/image-20260830112100389.png" alt="image-20260830112100389" /></p>
+<p>但它们的终结符号不一样，所以不是二义性的例子。</p>
+</div>
+</div>
+<h3 id="2-2-5运算符的结合性">2.2.5运算符的结合性</h3>
+<p>某些常用运算符是右结合的，比如指数运算，<code>=</code>。</p>
+<p><code>a=b=c</code>和<code>a=(b=c)</code>处理相同。</p>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<p>前者可以由如下文法产生：</p>
+<div class="math-display">\[
+right\to letter-right|letter
+\]</div>
+<div class="math-display">\[
+letter\to a|b|\dots|z
+\]</div>
+<p><img src="./pictures/image-20260830112459188.png" alt="image-20260830112459188" /></p>
+</div>
+</div>
+<h3 id="2-2-6运算符的优先级">2.2.6运算符的优先级</h3>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<p>在此优先级表中，运算符按照优先级递增的顺序排列,  同一行上的运算符具有相同的结合性和优先级：</p>
+<div class="math-display">\[
+\text{左结合}:+-
+\]</div>
+<div class="math-display">\[
+\text{右结合}:*/
+\]</div>
+<p>我们创建两个非终结符号<span class="math-inline">\(expr\)</span>和<span class="math-inline">\(term\)</span>，分别对应于这两个优先级层次，并使用另一个非终结符号<span class="math-inline">\(factor\)</span>来生成表达式中的基本单元。当前，表达式的基本单元是数位和带括号的表达式</p>
+<div class="math-display">\[
+\text{factor}\to\textbf{digit}|(expr)
+\]</div>
+<p>最终得到的文法是：</p>
+<div class="math-display">\[
+term\to term*factor|term/factor|factor
+\]</div>
+<div class="math-display">\[
+expr\to expr+term|expr-term|term
+\]</div>
+</div>
+</div>
+<div class="callout callout-note">
+<div class="callout-title">Note</div>
+<div class="callout-body">
+<p>我们可以将<strong>因子（factor）</strong>理解成不能被任何运算符分开的表达式。<strong>不能分开</strong>的意思是当我们在因子的任意一边放置一个运算符，都不会导致这个因子的任何部分分离出来，成为这个运算符的运算分量。</p>
+<p><strong>项（term）</strong>是一个可能被高优先级的运算符<span class="math-inline">\(*\)</span>和<span class="math-inline">\(/\)</span>分开，但不能被低优先级运算符分开的表达式。</p>
+<p><strong>表达式（expression）</strong>可能被任何一个运算符分开。</p>
+</div>
+</div>
+<blockquote>
+<p>Java语句的子集的文法：</p>
+<div class="math-display">\[
+\begin{align}
+stmt&amp;\to \text{id}=expression\\
+&amp;\quad|\ \textbf{if }(expression)stmt\\
+&amp;\quad|\ \textbf{if }(expression)stmt\textbf{ else }stmt\\
+&amp;\quad|\ \textbf{while }(expression)stmt\\
+&amp;\quad|\ \textbf{do }stmt\textbf{ while }(expression);\\
+&amp;\quad|\ \{stmts\}\\
+\\
+stmts&amp;\to stmts\ stmt\\
+&amp;\quad|\ \epsilon
+\end{align}
+\]</div>
+</blockquote>
+<h3 id="2-2-7练习">2.2.7练习</h3>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<div class="math-display">\[
+S\to SS+|SS*|\textbf{a}
+\]</div>
+<ol>
+<li>
+<p>用该文法生成串<span class="math-inline">\(aa+a*\)</span></p>
+<div class="math-display">\[
+S\Rightarrow SS*\\
+S\Rightarrow SS+S*\\
+S\Rightarrow aa+a*
+\]</div>
+</li>
+<li>
+<p>试为这个串构造一棵语法分析树</p>
+<p>终结符号为<span class="math-inline">\(\{a,+,*\}\)</span>，语法树类似于</p>
+<pre><code>S
+├── S
+│   ├── S ── a
+│   ├── S ── a
+│   └── +
+├── S ── a
+└── *
+</code></pre>
+</li>
+<li>
+<p>该文法生成的语言是什么 ？</p>
+<p>所有只包含操作数<span class="math-inline">\(a\)</span>和<span class="math-inline">\(+,*\)</span>两种运算符的后缀表达式。</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>下面各个文法生成什么语言？</p>
+<ol>
+<li>
+<div class="math-display">\[
+S\to0S1|01
+\]</div>
+<div class="math-display">\[
+\{0^n1^n\}
+\]</div>
+</li>
+<li>
+<div class="math-display">\[
+S\to+SS|-SS|\textbf{a}
+\]</div>
+<p>所有只包含操作数<span class="math-inline">\(a\)</span>和<span class="math-inline">\(+,-\)</span>两种运算符的前缀表达式。</p>
+</li>
+<li>
+<div class="math-display">\[
+S\to S(S)S|\epsilon
+\]</div>
+<p>所有合法括号匹配。</p>
+</li>
+<li>
+<div class="math-display">\[
+S\to\textbf{a}S\textbf{b}S|\textbf{b}S\textbf{a}S|\epsilon
+\]</div>
+<p>所有相等数量<span class="math-inline">\(a\)</span>和<span class="math-inline">\(b\)</span>构成的串。</p>
+</li>
+<li>
+<div class="math-display">\[
+S\to\textbf{a}|S+S|SS|S*|(S)
+\]</div>
+<p>基于字母表<span class="math-inline">\(\{\mathbf{a}\}\)</span>的所有合法正则表达式。</p>
+<p>这个写法具有极高的二义性：</p>
+<p>在实际构建编译器时，通常按照<strong>闭包 <span class="math-inline">\(&gt;\)</span> 连接 <span class="math-inline">\(&gt;\)</span> 选择</strong>的优先级，将其改写为非二义性文法：</p>
+<div class="math-display">\[
+\begin{aligned}
+E\to E+T|T\\
+T\to TF|F\\
+F\to P*|P\\
+P\to\textbf{a}(E)
+\end{aligned}
+\]</div>
+</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-note">
+<div class="callout-title">Note</div>
+<div class="callout-body">
+<p>形式语言理论已证明，不存在一个通用算法可以对任意给定的文法判定其是否有二义性（该问题等价于波斯特对应问题）。</p>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>为下面的各个语言构建无二义性的上下文无关文法。</p>
+<ol>
+<li>
+<p>用后缀方式表示的算术表达式。</p>
+<div class="math-display">\[
+S\to SSop|\textbf{id}
+\]</div>
+</li>
+<li>
+<p>由逗号分隔开的左结合的标识符列表。</p>
+<div class="math-display">\[
+S\to S,\textbf{id}|\textbf{id}
+\]</div>
+</li>
+<li>
+<p>由逗号分隔开的右结合的标识符列表。</p>
+<div class="math-display">\[
+S\to \textbf{id},S|\textbf{id}
+\]</div>
+</li>
+<li>
+<p>由整数、标识符、四个二目运算符<span class="math-inline">\(+,-,*,/\)</span>构成的算术表达式。</p>
+<div class="math-display">\[
+S\to S+T|S-T|T\\
+T\to T*F|T/F|F\\
+F\to \textbf{id}|O\\
+O\to OP|R\\
+P\to0|R\\
+R\to 1|2|3|4|5|6|7|8|9
+\]</div>
+</li>
+<li>
+<p>在4的运算符中增加单目<span class="math-inline">\(+\)</span>和单目<span class="math-inline">\(-\)</span>构成的算术表达式。</p>
+<div class="math-display">\[
+S\to S+T|S-T|T\\
+T\to T*U|T/U|U\\
+U\to+U|-U|F\\
+F\to \textbf{id}|O\\
+O\to OP|R\\
+P\to0|R\\
+R\to 1|2|3|4|5|6|7|8|9
+\]</div>
+</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>下面文法生成的所有二进制串的值都能被<span class="math-inline">\(3\)</span>整除</p>
+<div class="math-display">\[
+num\to 11|1001|num\ 0|num\ num
+\]</div>
+<p>是否能生成所有能被<span class="math-inline">\(3\)</span>整除的二进制串？</p>
+<p>考虑从右往左构建一个二进制串，每次操作只有可能是往串最左边添加<span class="math-inline">\(11\)</span>，<span class="math-inline">\(1001\)</span>，<span class="math-inline">\(0\)</span>，最后一次添加不能是<span class="math-inline">\(0\)</span>。记录<span class="math-inline">\((n,m)\)</span>，添加<span class="math-inline">\(11\)</span>记为<span class="math-inline">\((n,m)\leftarrow(n+3*2^{m},m+2)\)</span>，添加<span class="math-inline">\(1001\)</span>记为<span class="math-inline">\((n,m)\leftarrow(n+9*2^m,m+4)\)</span>，添加<span class="math-inline">\(0\)</span>记为<span class="math-inline">\((n,m)\leftarrow(n,m+1)\)</span>。显然<span class="math-inline">\(n\)</span>被<span class="math-inline">\(3\)</span>整除。对于<span class="math-inline">\(m=M\)</span>的可以此法构造出的串有......写到这里才注意到<span class="math-inline">\(10101\)</span>不能被生成，所以命题为假。</p>
+</div>
+</div>
+<h2 id="2-3语法制导翻译">2.3语法制导翻译</h2>
+<blockquote>
+<p><strong>属性（attribute）</strong>：属性表示与某个程序构造相关的任意的量。属性可以是多种多样的，比如</p>
+<ul>
+<li>表达式的数据类型。</li>
+<li>生成的代码中的指令数目。</li>
+<li>某个构造生成的代码中第一条指令的位置等等。</li>
+</ul>
+<p>因为我们用文法符号（终结符号或非终结符号）来表示程序构造，所以我们将属性的概念从程序构造扩展到表示这些构造的文法符号上。</p>
+<p><strong>（语法制导的）翻译方案（translation scheme）</strong>：翻译方案是一种将程序片段附加到一个文法的各个产生式上的表示法。当在语法分析过程中使用一个产生式时，相应的程序片段就会执行。这些程序片段的执行效果按照语法分析过程的顺序组合起来，得到的结果就是这次分析过程处理源程序得到的翻译结果。</p>
+</blockquote>
+<h3 id="2-3-1后缀表示">2.3.1后缀表示</h3>
+<p>略。</p>
+<h3 id="2-3-2综合属性">2.3.2综合属性</h3>
+<p>属性可以按照如下方式求值。对于一个给定的输入串<span class="math-inline">\(x\)</span>，构建<span class="math-inline">\(x\)</span>的一个语法分析树。然后按  照下面的方法应用语义规则来计算语法分析树中各个结点的属性。</p>
+<p><img src="./pictures/image-20260831111607629.png" alt="image-20260831111607629" /></p>
+<p>如果某个属性在语法分析树结点<span class="math-inline">\(N\)</span>上的值是由<span class="math-inline">\(N\)</span>的子结点以及<span class="math-inline">\(N\)</span>本身的属性值确定的，那么这个属性就称为<strong>综合属性（synthesized attribute）</strong>。</p>
+<hr />
+<p>产生式<span class="math-inline">\(expr\to expr_1+term\)</span>推导出一个表达式，与它关联的语义规则</p>
+<div class="math-display">\[
+expr.t=expr_1.t||term.t||&#39;+&#39;
+\]</div>
+<p>定义了计算属性<span class="math-inline">\(expr.t\)</span>的值的方式，这个规则是后缀表达式定义的一个公式化表示。</p>
+<div class="callout callout-note">
+<div class="callout-title">Note</div>
+<div class="callout-body">
+<p>出现在产生式头中的非终结符号没有下标，而在产生式体中的非终结符号带有不同的下标。</p>
+</div>
+</div>
+<h3 id="2-3-3简单语法制导定义">2.3.3简单语法制导定义</h3>
+<p>要得到代表产生式头部的非终结符号的翻译结果的字符串，只需要将产生式体中各非终结符号的翻译结果按照它们在非终结符号中的出现顺序连接起来，并在其中穿插一些附加的串即可。具有这个性质的语法制导定义称为<strong>简单 （simple）语法制导定义</strong>。</p>
+<blockquote>
+<p>产生式：<span class="math-inline">\(expr\to expr_1+term\)</span>和语义规则：<span class="math-inline">\(expr.t=expr_1.t||term.t||&#39;+&#39;\)</span>，翻译结果的相对顺序未改变。</p>
+<p>产生式：<span class="math-inline">\(stmt\to\textbf{let}\ ID=expr\)</span>和语义规则：<span class="math-inline">\(stmt.t=expr.t||\text{store to}||ID.y\)</span>，相对顺序颠倒。</p>
+</blockquote>
+<h3 id="2-3-4树的遍历">2.3.4树的遍历</h3>
+<p>语法制导定义没有规定一棵语法分析树中各个属性值的求值顺序。只要一个顺序能够保证计算属性<span class="math-inline">\(a\)</span>的值时，所依赖的其他属性都已经计算完毕。</p>
+<h3 id="2-3-5翻译方案">2.3.5翻译方案</h3>
+<p>语法制导翻译方案是一种在文法产生式中附加一些程序片段来描述翻译结果的表示方法。语法制导翻译方案和语法制导定义相似，只是显式指定了语义规则的计算顺序。</p>
+<p>被嵌入到产生式体中的程序片段称为<strong>语义动作（semantic action）</strong>。一个语义动作写入产生式的体中，执行位置也由此指定，如下面的规则所示：</p>
+<div class="math-display">\[
+rest\to +term\{print(&#39;+&#39;)\}rest_1
+\]</div>
+<p>当我们考虑表达式的另一种形式的文法时，我们就会看到这样的规则，其中非终结符号<span class="math-inline">\(rest\)</span>代表<strong>一个表达式中除第一个项之外的一切</strong>。</p>
+<p><img src="./pictures/image-20260831160513317.png" alt="image-20260831160513317" /></p>
+<p>当我们画出一个翻译方案的语法分析树时，我们为每个语义动作构造一个额外的子结点，并使用虚线将它和该产生式头部对应的结点相连。</p>
+<p><img src="./pictures/image-20260831160601624.png" alt="image-20260831160601624" /></p>
+<h3 id="2-3-6练习">2.3.6练习</h3>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>构建一个语法制导翻译方案，该方案把算术表达式从中缀表示方式翻译成运算符在运算分量之前的前缀表示方式。</p>
+<p>建立文法：</p>
+<div class="math-display">\[
+E\to E+T|E-T|T\\
+T\to T*F|T/F|F\\
+F\to (E)|\textbf{id}|\textbf{num}
+\]</div>
+<p>建立语义规则：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th><span class="math-inline">\(E\to E_1+T\)</span></th>
+<th><span class="math-inline">\(E.pref=&quot;+&quot;\|E_1.pref\|T.pref\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">\(E\to E_1-T\)</span></td>
+<td><span class="math-inline">\(E.pref=&quot;-&quot;\|E_1.pref\|T.pref\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(E\to T\)</span></td>
+<td><span class="math-inline">\(E.pref=T.pref\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(T\to T_1*F\)</span></td>
+<td><span class="math-inline">\(T.pref=&quot;*&quot;\|T_1.pref\|F.pref\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(T\to T_1/F\)</span></td>
+<td><span class="math-inline">\(T.pref=&quot;/&quot;\|T_1.pref\|F.pref\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(T\to F\)</span></td>
+<td><span class="math-inline">\(T.pref=F.pref\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(F\to (E)\)</span></td>
+<td><span class="math-inline">\(F.pref=E.pref\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(F\to\textbf{id}\)</span></td>
+<td><span class="math-inline">\(F.pref=\textbf{id}.lexval\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(F\to\textbf{num}\)</span></td>
+<td><span class="math-inline">\(F.pref=\textbf{num}.lexval\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>如果采用建立语义动作：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th><span class="math-inline">\(E\to E_1+T\)</span></th>
+<th><span class="math-inline">\(E\to\{\text{print}(&quot;+&quot;)\}E_1+T\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">\(E\to E_1-T\)</span></td>
+<td><span class="math-inline">\(E\to\{\text{print}(&quot;-&quot;)\}E_1-T\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(E\to T\)</span></td>
+<td><span class="math-inline">\(E\to T\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(T\to T_1*F\)</span></td>
+<td><span class="math-inline">\(T\to\{\text{print}(&quot;*&quot;)\}T_1*F\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(T\to F\)</span></td>
+<td><span class="math-inline">\(T\to F\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(F\to (E)\)</span></td>
+<td><span class="math-inline">\(F\to(E)\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(F\to\textbf{id}\)</span></td>
+<td><span class="math-inline">\(F\to\textbf{id}\{\text{print}(\textbf{id}.lexval)\}\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(F\to\textbf{num}\)</span></td>
+<td><span class="math-inline">\(F\to\textbf{num}\{\text{print}(\textbf{num}.lexval)\}\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(T\to T_1/F\)</span></td>
+<td><span class="math-inline">\(T\to\{\text{print}(&quot;/&quot;)\}T_1/F\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<h2 id="2-4语法分析">2.4语法分析</h2>
+<p>语法分析是决定如何使用一个文法生成一个终结符号串的过程。</p>
+<p>本节将介绍一种称为<strong>递归下降</strong>的语法分析方法，该方法可以用于语法分析和实现语法制导翻译器。</p>
+<blockquote>
+<p>大多数语法分析方法都可以归入：</p>
+<ol>
+<li>
+<p><strong>自顶向下（top-down）方法</strong>：</p>
+<p>构造过程从根结点开始，逐步向叶子结点方向进行。可以较容易地手工构造出高效的语法分析器。</p>
+</li>
+<li>
+<p><strong>自底向上（bottom-up）方法</strong>：</p>
+<p>构造过程从叶子结点开始，逐步构造出根结点。可以处理更多种文法和翻译方案。</p>
+</li>
+</ol>
+</blockquote>
+<h3 id="2-4-1自顶向下分析方法">2.4.1自顶向下分析方法</h3>
+<p>以一个例子展示这种分析方法：</p>
+<div class="math-display">\[
+\begin{align}
+stmt&amp;\to\textbf{expr};\\
+&amp;\quad|\ \textbf{if }(\textbf{expr})\ stmt\\
+&amp;\quad|\ \textbf{for }(optexpr;optexpr;optexpr)\ stmt\\
+&amp;\quad|\ \textbf{other}\\\\
+optexpr&amp;\to\ \epsilon\\
+&amp;\quad|\ \textbf{expr}
+\end{align}
+\]</div>
+<p>在自顶向下地构造一棵语法分析树时，从标号为开始非终结符<span class="math-inline">\(stmt\)</span>的根结点开始，反复执行下面两个步骤：</p>
+<ol>
+<li>在标号为非终结符号<span class="math-inline">\(A\)</span>的结点<span class="math-inline">\(N\)</span>上，选择<span class="math-inline">\(A\)</span>的一个产生式，并为该产生式体中的各个符号构造岀<span class="math-inline">\(N\)</span>的子结点。</li>
+<li>寻找下一个结点来构造子树，通常选择的是语法分析树最左边的尚未扩展的非终结符。</li>
+</ol>
+<p>输入中当前被扫描的终结符号通常称为<strong>向前看（lookahead）</strong>符号。在开始时，向前看符号是输入串的第一个终结符号。</p>
+<p><img src="./pictures/image-20260902102149580.png" alt="image-20260902102149580" /></p>
+<p>在标号为<span class="math-inline">\(optexpr\)</span>的非终结符号结点上，以<span class="math-inline">\(\epsilon\)</span>为体的产生式只有在没有其他产生式可用时才会选择它们。</p>
+<h3 id="2-4-2预测分析法">2.4.2预测分析法</h3>
+<p><strong>递归下降分析方法（recursive-descent parsing）</strong>是一种自顶向下的语法分析方法，它使用一组递归过程来处理输入。文法的每个非终结符都有一个相关联的过程。</p>
+<p>这里我们考虑递归下降分析法的一种简单形式，称为<strong>预测分析法（predictive parsing）</strong>。</p>
+<p>通过一个预测分析器的伪代码理解这个方法：</p>
+<pre><code class="language-c">void stmt() {
+    switch(lookahead) {
+        case expr:
+            match(expr);match(&#39;;&#39;);break;
+        case if:
+            match(if);match(&#39;(&#39;);match(expr);match(&#39;)&#39;);stmt();
+            break;
+        case for:
+            match(for);match(&#39;(&#39;);
+            optexpr();match(&#39;;&#39;);optexpr();match(&#39;;&#39;);optexpr();
+            match(&#39;)&#39;);stmt();break;
+        case other:
+            match(other);break;
+        default:
+            report(&quot;syntax error&quot;);
+    }
+}
+void optexpr() {
+    if(lookahead == expr)match(expr); 
+}
+void match(terminal t) {
+    if(lookahead == t)lookahead = nextTerminal;
+    else report(&quot;syntax error&quot;);
+}
+</code></pre>
+<p>令<span class="math-inline">\(\alpha\)</span>是一个文法符号串。我们将<span class="math-inline">\(\text{FIRST}(\alpha)\)</span>定义为可以由<span class="math-inline">\(\alpha\)</span>生成的一个或多个终结符号串的第一个符号的集合。</p>
+<p>之前例子的文法，一些<span class="math-inline">\(\text{FIRST}\)</span>的正确计算如下：</p>
+<div class="math-display">\[
+\text{FIRST}(stmt)=\{\textbf{expr},\textbf{if},\textbf{for},\textbf{other}\}\\
+\text{FIRST}(\textbf{expr ;})=\{\textbf{expr}\}
+\]</div>
+<p>如果有两个产生式<span class="math-inline">\(A\to\alpha\)</span>和<span class="math-inline">\(A\to\beta\)</span>，我们就必须考虑相应的<span class="math-inline">\(\text{FIRST}\)</span>集合。除了<span class="math-inline">\(\epsilon\)</span>，预测分析法要求<span class="math-inline">\(\text{FIRST}(\alpha)\)</span>和<span class="math-inline">\(\text{FIRST}(\beta)\)</span>不相交。可以用向前看符号来确定应该使用哪个产生式。</p>
+<h3 id="2-4-3何时使用-epsilon产生式">2.4.3何时使用<span class="math-inline">\(\epsilon\)</span>产生式</h3>
+<p>预测分析器在没有其他产生式可用时，将<span class="math-inline">\(\epsilon\)</span>产生式作为默认选择使用。</p>
+<h3 id="2-4-4设计一个预测分析器">2.4.4设计一个预测分析器</h3>
+<p>回顾一下，<strong>预测分析器（predictive parser）</strong>程序由各个非终结符对应的过程组成。</p>
+<ol>
+<li>检查向前看符号，决定使用哪个产生式。如果两个非空的产生式体之间存在冲突，我们就不能对这种文法使用预测语法分析。</li>
+<li>模拟被选中产生式的体。如果在某个点上，产生式体中的终结符号和向前看符号不匹配，那么语法分析器就会报告一个语法错误。</li>
+</ol>
+<p>书本讲述的思路是：</p>
+<ol>
+<li>先不考虑产生式中的动作，构造一个预测分析器。</li>
+<li>将翻译方案中的动作拷贝到语法分析器中。如果一个动作出现在产生式<span class="math-inline">\(p\)</span>中的文法符号<span class="math-inline">\(X\)</span>的后面，则该动作就被拷贝到<span class="math-inline">\(p\)</span>的代码中<span class="math-inline">\(X\)</span>的实现之后。否则，如果该动作岀现在一个产生式的开头，那么它就被拷贝到该产生式体的实现代码之前。</li>
+</ol>
+<p>我们将在2. 5节构造这样一个翻译器。</p>
+<h3 id="2-4-5左递归">2.4.5左递归</h3>
+<p>递归下降语法分析器有可能进入无限循环。如下所示的<strong>左递归</strong>：</p>
+<div class="math-display">\[
+A\to A\alpha|\beta
+\]</div>
+<p><strong>右递归</strong>同理。</p>
+<h3 id="2-4-6练习">2.4.6练习</h3>
+<p>构造递归下降语法分析器：</p>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<div class="math-display">\[
+S\to+SS|-SS|\textbf{a}
+\]</div>
+<pre><code class="language-c">void parse() {
+    switch(lookahead) {
+        case &#39;+&#39;:
+            match(&#39;+&#39;);parse();parse();break;
+        case &#39;-&#39;:
+            match(&#39;-&#39;);parse();parse();break;
+            break;
+        case &#39;a&#39;:
+            match(&#39;a&#39;);break;
+        default:
+            report(&quot;syntax error&quot;);
+    }
+}
+void match(terminal t) {
+    if(lookahead == t)lookahead = nextTerminal;
+    else report(&quot;syntax error&quot;);
+}
+</code></pre>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<div class="math-display">\[
+S\to (S)S|\epsilon
+\]</div>
+<pre><code class="language-c">void parse() {
+    switch(lookahead) {
+        case &#39;(&#39;:
+            match(&#39;(&#39;);parse();match(&#39;)&#39;);parse();break;
+        default:
+            report(&quot;syntax error&quot;);
+    }
+}
+void match(terminal t) {
+    if(lookahead == t)lookahead = nextTerminal;
+    else report(&quot;syntax error&quot;);
+}
+</code></pre>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<div class="math-display">\[
+S\to0S1|01
+\]</div>
+<pre><code class="language-c">void parse() {
+    switch(lookahead) {
+        case &#39;0&#39;:
+            match(&#39;0&#39;);parse();match(&#39;1&#39;);break;
+        case &#39;1&#39;:
+            break;
+        default:
+            report(&quot;syntax error&quot;);
+    }
+}
+void match(terminal t) {
+    if(lookahead == t)lookahead = nextTerminal;
+    else report(&quot;syntax error&quot;);
+}
+</code></pre>
+</div>
+</div>
+<h2 id="2-5简单表达式的翻译器">2.5简单表达式的翻译器</h2>
+<h3 id="2-5-1-抽象语法和具体语法">2.5.1 抽象语法和具体语法</h3>
+<p>在一个表达式的<strong>抽象语法树（abstract syntax tree）</strong>中，每个内部结点代表一个运算符，该结点的子结点代表这个运算符的运算分量。</p>
+<p>当我们处理任意的程序设计语言构造时，我们可以创建一个针对这个构造的运算符，并把这个构造的具有语义信息的组成部分作为这个运算符的运算分量。</p>
+<p>抽象语法树也简称<strong>语法树（syntax tree）</strong>，在某种程度上和语法分析树相似。为了强调它们之间的区别，我们有时把语法分析树称为<strong>具体语法树（concrete syntax tree）</strong>，而相应的文法称为该语言的<strong>具体语法（concrete syntax）</strong>。</p>
+<p><img src="./pictures/image-20260902150603271.png" alt="image-20260902150603271" /></p>
+<h3 id="2-5-2调整翻译方案">2.5.2调整翻译方案</h3>
+<p><strong>左递归消除技术</strong>：</p>
+<p><strong>原翻译方案</strong>：</p>
+<div class="math-display">\[
+\begin{align}
+expr&amp;\to expr+term\ \{\text{print}(&#39;+&#39;)\}\\
+&amp;\quad |\ expr-term\ \{\text{print}(&#39;-&#39;)\}\\
+&amp;\quad |\ term\\\\
+term&amp;\to 0\ \{\text{print}(&#39;0&#39;)\}\\
+&amp;\quad |\ 1\ \{\text{print}(&#39;1&#39;)\}\\
+&amp;\qquad...\\
+&amp;\quad |\ 1\ \{\text{print}(&#39;9&#39;)\}
+\end{align}
+\]</div>
+<p>经过消除转换：</p>
+<div class="math-display">\[
+A=expr\\
+\alpha=+term\{\text{print}(&#39;+&#39;)\}\\
+\beta=-term\{\text{print}(&#39;-&#39;)\}\\
+\gamma=term
+\]</div>
+<p>这样原来的产生式可以视为</p>
+<div class="math-display">\[
+A\to A\alpha|A\beta|\gamma
+\]</div>
+<p><strong>修改后的翻译方案</strong>：
+通过转换成</p>
+<div class="math-display">\[
+A\to\gamma R\\
+R\to\alpha R|\beta R|\epsilon
+\]</div>
+<p>可以消除左递归，新的翻译方案变成了</p>
+<div class="math-display">\[
+\begin{align}
+expr&amp;\to term\ rest\\
+rest&amp;\to +term\ \{\text{print}(&#39;+&#39;)\}\ rest\\
+&amp;\quad |\ -term\ \{\text{print}(&#39;-&#39;)\}\ rest\\
+&amp;\quad |\ \epsilon\\\\
+term&amp;\to 0\ \{\text{print}(&#39;0&#39;)\}\\
+&amp;\quad |\ 1\ \{\text{print}(&#39;1&#39;)\}\\
+&amp;\qquad...\\
+&amp;\quad |\ 1\ \{\text{print}(&#39;9&#39;)\}
+\end{align}
+\]</div>
+<p><img src="./pictures/image-20260902151718054.png" alt="image-20260902151718054" /></p>
+<h3 id="2-5-3非终结符号的过程">2.5.3非终结符号的过程</h3>
+<p>根据新的翻译方案，可以规则地打印输出</p>
+<pre><code class="language-c">void expr() {
+    term();rest();
+}
+void rest() {
+    if(lookahead == &#39;+&#39;) {
+        match(&#39;+&#39;);term();print(&#39;+&#39;);rest();
+    }
+    else if(lookahead == &#39;-&#39;) {
+        match(&#39;-&#39;);term();print(&#39;-&#39;);rest();
+    }
+}
+void term() {
+    if(lookahead.is_num()) {
+        t = lookahead;match(lookahead);print(t);
+    }
+    else report(&quot;语法错误&quot;);
+}
+</code></pre>
+<h3 id="2-5-4翻译器的简化">2.5.4翻译器的简化</h3>
+<p>一处简化是将<code>rest()</code>中的递归修改为递推，这种简化可能不通用。</p>
+<pre><code class="language-c">void rest() {
+    while(true) {
+        if(lookahead == &#39;+&#39;) {
+            match(&#39;+&#39;);term();print(&#39;+&#39;);continue;
+        }
+        else if (lookahead == &#39;-&#39;) {
+            match(&#39;-&#39;);term();print(&#39;-&#39;);continue;
+        }
+        break;
+    }
+}
+</code></pre>
+<h2 id="2-6词法分析">2.6词法分析</h2>
+<p>一个词法分析器从输入中读取字符，并将它们组成<strong>词法单元对象</strong>。除了用于语法分析的终结符号之外，一个词法单元对象还包含一些附加信息，这些信息以属性值的形式出现。</p>
+<blockquote>
+<p>我们还不需要区分<strong>词法单元</strong>和<strong>终结符号</strong>，因为语法分析器忽略了词法单元中带有的属性值。</p>
+</blockquote>
+<p>构成一个词法单元的输入字符序列称为<strong>词素（lexem）</strong>。 词法分析器使得语法分析器不需要考虑词法单元的词素表示方式。</p>
+<p>本节的词法分析器允许在表达式中出现<strong>数字、标识符和空白类字符（空格、制表符和换行符）</strong>。为此，像</p>
+<div class="math-display">\[
+\begin{align}
+expr&amp;\to expr+term\ \{\text{print}(&#39;+&#39;)\}\\
+&amp;\quad |\ expr-term\ \{\text{print}(&#39;-&#39;)\}\\
+&amp;\quad |\ term\\\\
+term&amp;\to 0\ \{\text{print}(&#39;0&#39;)\}\\
+&amp;\quad |\ 1\ \{\text{print}(&#39;1&#39;)\}\\
+&amp;\qquad...\\
+&amp;\quad |\ 1\ \{\text{print}(&#39;9&#39;)\}
+\end{align}
+\]</div>
+<p>的表达式文法需要扩展为</p>
+<div class="math-display">\[
+\begin{align}
+expr&amp;\to expr+term\ \{\text{print}(&#39;+&#39;)\}\\
+&amp;\quad |\ expr-term\ \{\text{print}(&#39;-&#39;)\}\\
+&amp;\quad |\ term\\\\
+term&amp;\to term*factor\ \{\text{print}(&#39;*&#39;)\}\\
+&amp;\quad |\ term\ /\ factor\ \{\text{print}(&#39;/&#39;)\}\\
+&amp;\quad |\ factor\\
+factor&amp;\to(expr)\\
+&amp;\quad |\ \textbf{num}\ \{\text{print}(\textbf{num}.value)\}\\
+&amp;\quad |\ \textbf{id}\ \{\text{print}(\textbf{id}.lexeme)\}
+\end{align}
+\]</div>
+<p>假定终结符号<span class="math-inline">\(\textbf{num}\)</span>具有属性<span class="math-inline">\(\textbf{num}.value\)</span>，该属性给出了对应于<span class="math-inline">\(\textbf{num}\)</span>的本次出现的整数值。终结符号<span class="math-inline">\(\textbf{id}\)</span>有一个值为字符串类型的属性，写作<span class="math-inline">\(\textbf{id}.lexeme\)</span>。我们假设这个字符串就  是这个<span class="math-inline">\(\textbf{id}\)</span>实例的实际词素。</p>
+<h3 id="2-6-1剔除空白和注释">2.6.1剔除空白和注释</h3>
+<p>大部分语言允许词法单元之间出现任意数量的空白。在语法分析过程中同样会忽略源程序中的注释。</p>
+<blockquote>
+<p>当然，也可以修改文法使得语法中包含空白，但是这个方法远非易事。</p>
+</blockquote>
+<p>以下伪代码在遇到<strong>空格、制表符或换行符</strong>时不断读取输入字符，从而跳过了空白部分。</p>
+<pre><code class="language-c">for(;;peek = next input character) {
+    if(peek is a blank or a tab) do nothing;
+    else if(peek is a newline) line = line + 1;
+    else break;
+}
+</code></pre>
+<h3 id="2-6-2预读">2.6.2预读</h3>
+<p>在决定向语法分析器返回哪个词法单元之前，词法分析器可能需要预先读入一些字符。词法分析器只在必要时才进行预读。</p>
+<blockquote>
+<p>例如，C或Java的词法分析器在遇到<code>&gt;</code>之后必须预先读入一个字符判定<code>&gt;=</code>。</p>
+</blockquote>
+<p>一个通用的预先读取输入的方法是使用<strong>输入缓冲区</strong>。</p>
+<p>我们可以用一个指针来跟踪已被分析的输入部分，向缓冲区放回一个字符可以通过回移指针来实现。输入缓冲技术将在后续讨论。</p>
+<p>本节的词法分析器会预读一个字符。</p>
+<h3 id="2-6-3常量">2.6.3常量</h3>
+<p>要使得表达式中可以出现整数常量，可以创建一个代表整型常量的<strong>终结符号</strong>，比如<span class="math-inline">\(\textbf{num}\)</span>，也可以将整数常量的语法加入到文法中。</p>
+<p>将字符组成整数并计算它的数值的工作通常是由<strong>词法分析器</strong>完成的：当在输入流中出现一个数位序列时，词法分析器将向语法分析器传送一个词法单元，包含终结符号<span class="math-inline">\(\textbf{num}\)</span>和整型属性值，就是下面的过程：</p>
+<pre><code class="language-c">if(peek holds a digit) {
+    v = 0;
+    do {
+        v = v * 10 + peek;
+        peek = next input character;
+    } while (peek holds a digit);
+    return token &lt;num, v&gt;;
+}
+</code></pre>
+<h3 id="2-6-4识别关键字和标识符">2.6.4识别关键字和标识符</h3>
+<p><code>for</code>、<code>do</code>、<code>if</code>这样的固定字符串称为<strong>关键字（keyword）</strong>。</p>
+<p>语言的文法通常把标识符当作终结符号进行处理。</p>
+<p>关键字通常也满足标识符的组成规则，因此我们需要某种机制来确定一个词素什么时候组 成一个关键字或其他。</p>
+<p>本节中的词法分析器使用一个表来保存字符串。</p>
+<p>在Java中，使用下面的声明</p>
+<pre><code class="language-java">Hashtable words = new Hashtable();
+</code></pre>
+<p>作为字符串散列表，区分的伪代码逻辑：</p>
+<pre><code class="language-c">if(peek存放了一个字母) {
+    将字母或数位读入一个缓冲区b;
+    s = b中的字符形成的字符串;
+    w = words.get(s)返回的词法单元;
+    if(w不是null)return w;
+    else {
+        将键-值对(s,&lt;id,s&gt;)加入到words;
+        return 词法单元&lt;id,s&gt;;
+    }
+}
+</code></pre>
+<h3 id="2-6-5词法分析器">2.6.5词法分析器</h3>
+<p>最终给出用Java写出的方案如下：</p>
+<pre><code class="language-java">// Token.java
+package lexer;
+public class Token {
+    public final int tag;
+    public Token(int t) { tag = t; }
+}
+</code></pre>
+<pre><code class="language-java">// Tag.java
+package lexer;
+public class Tag {
+    public final static int NUM = 256, ID = 257, TRUE = 258, FALSE = 259;
+}
+</code></pre>
+<pre><code class="language-java">// Num.java
+package lexer;
+public class Num extends Token {
+    public final int value;
+    public Num(int v) { super(Tag.NUM); value = v; }
+}
+</code></pre>
+<pre><code class="language-java">// Word.java
+package lexer;
+public class Word extends Token {
+    public final String lexeme;
+    public Word(int t, String s) {
+        super(t); lexeme = new String(s);
+    }
+}
+</code></pre>
+<pre><code class="language-java">// Lexer.java
+package lexer;
+import java.io.*; import java.util.*;
+public class Lexer {
+    public int line = 1;
+    private char peek = &#39; &#39;;
+    private Hashtable words = new Hashtable();
+    void reserve(Word t) { words.put(t.lexeme, t); }
+    public Lexer() {
+        reserve(new Word(Tag.TRUE, &quot;true&quot;));
+        reserve(new Word(Tag.FALSE, &quot;false&quot;));
+    }
+    public Token scan() throws IOException {
+        for(;; peek = (char)System.in.read()) {
+            if(peek == &#39; &#39; || peek == &#39;\t&#39;)continue;
+            else if(peek == &#39;\n&#39;)line = line + 1;
+            else break;
+        }
+        if(Character.isDigit(peek)) {
+            int v = 0;
+            do {
+                v = 10 * v + Character.digit(peek, 10);
+                peek = (char)System.in.read();
+            } while(Character.isDigit(peek));
+            return new Num(v);
+        }
+        if(Character.isLetter(peek)) {
+            StringBuffer b = new StringBuffer();
+            do {
+                b.append(peek);
+                peek = (char)System.in.read();
+            } while(Character.isLetterOrDigit(peek));
+            String s = b.toString();
+            Word w = (Word)words.get(s);
+            if(w != null) return w;
+            w = new Word(Tag.ID, s);
+            words.put(s, w);
+            return w;
+        }
+        Token t = new Token(peek);
+        peek = &#39; &#39;;
+        return t;
+    }
+}
+</code></pre>
+<h3 id="2-6-6练习">2.6.6练习</h3>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>扩展上一节中的词法分析器以消除注释。</p>
+<p>我们需要增加判定<code>/</code>字符逻辑，并为此设计一个状态机。</p>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>扩展上一节中的词法分析器，使它能够识别关系运算符<code>＜</code>、<code>＜=</code>、<code>==</code>、<code>!=</code>、<code>＞=</code>、<code>＞</code>。</p>
+<p>我们需要增加这些运算符判定逻辑，并预读确定是否是两个符号的运算符。</p>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>扩展上一节中的词法分析器，使它能够识别浮点数。</p>
+<p>在处理数字分支，增加对小数点的判定。</p>
+</div>
+</div>
+<h2 id="2-7符号表">2.7符号表</h2>
+<p><strong>符号表（symbol table）</strong>是一种供编译器用于保存有关源程序构造的各种信息的数据结构。</p>
+<ul>
+<li><strong>分析阶段</strong>：收集这些信息并放入符号表。</li>
+<li><strong>综合阶段</strong>：用于生成目标代码。</li>
+</ul>
+<p>符号表的每个条目中包含与一个标识符相关的信息，比如它的：</p>
+<ul>
+<li>字符串（或者词素）；</li>
+<li>类型；</li>
+<li>存储位置。</li>
+</ul>
+<p>符号表通常需要支持同一标识符在一个程序中的多重声明。</p>
+<div class="callout callout-note">
+<div class="callout-title">Note</div>
+<div class="callout-body">
+<p>符号表条目是在分析阶段由<strong>词法分析器、语法分析器和语义分析器</strong>创建并使用的。在本章中，我们让语法分析器来创建这些条目。因为语法分析器知道一个程序的语法结构，因此相对于词法分析器而言，语法分析器通常更适合创建条目。它可以更好地区分一个标识符的不同声明。</p>
+<p>在有些情况下，词法分析器可以在它碰到组成一个词素的字符串时立刻建立一个符号表条目。但是在更多的情况下，词法分析器只能向语法分析器返回一个词法单元，比如<span class="math-inline">\(\textbf{id}\)</span>，以及指向这个词素的指针。只有语法分析器才能够决定是使用之前已创建的符号表条目，还是为这个标识符创建一个新条目。</p>
+</div>
+</div>
+<hr />
+<p>我们将为每个作用域建立一个单独的符号表来实现作用域，作用域中的每个声明都在此符号表中有一个对应的条目。</p>
+<p>给定一个待分析的例子程序：</p>
+<pre><code class="language-c">{
+    int x;
+    char y;
+    {
+        bool y;
+        x;
+        y;
+    }
+    x;
+    y;
+}
+</code></pre>
+<p>目标是生成：</p>
+<pre><code>{
+    {
+        x: int;
+        y: bool;
+    }
+    x: int;
+    y: char;
+}
+</code></pre>
+<h3 id="2-7-1为每个作用域设置一个符号表">2.7.1为每个作用域设置一个符号表</h3>
+<div class="callout callout-note">
+<div class="callout-title">Note</div>
+<div class="callout-body">
+<p>块的符号表的实现可以利用作用域的<strong>最近嵌套规则</strong>。嵌套的结构确保可应用的符号表形成一个栈。在栈的顶部是当前块的符号表。栈中这个表的下方是包含这个块的各个块的符号表。因此，符号表可以按照类似于栈的方式来分配和释放。</p>
+<p>有些编译器维护了一个散列表来存放可访问的符号表条目。也就是说，存放那些没有被内嵌块中的某个声明掩盖起来的条目。这样的散列表实际上支持常量时间的查询，但是在进入和离开块时需要插入和删除相应的条目。在从一个块<span class="math-inline">\(B\)</span>离开时，编译器必须撤销所有因为<span class="math-inline">\(B\)</span>中的声明而对此散列表作出的修改。它可以在处理<span class="math-inline">\(B\)</span>的时候维护一个辅助的栈来跟踪对这个散列表的所做的修改。</p>
+</div>
+</div>
+<p>如下例：</p>
+<pre><code class="language-c">w;
+{
+    int x, y;
+    {
+        int w;
+        bool y;
+        int z;
+        w;
+        x;
+        y;
+        z;
+    }
+    w;
+    x;
+    y;
+}
+</code></pre>
+<p>通过语句块的最近嵌套规则，可以将符号表链接起来。</p>
+<p><img src="./pictures/image-20260914231456255.png" alt="image-20260914231456255" /></p>
+<p>下面是一个Java实现，定义了这样的符号表：</p>
+<pre><code class="language-java">// Env.java
+package symbols;
+import java.irtil.*;
+public class Env {
+    private Hashtable table;
+    protected Env prev;
+    public Env(Env p) {
+        table = new Hashtable();
+        prev = p;
+    }
+    public void put(String s, Symbol sym) {
+        table.put(s, sym);
+    }
+    public Symbol get(String s) {
+        for(Env e = this; e != null; e = e.prev) {
+            Symbol found = (Symbol)(e.table.get(s));
+            if(found != null) return found;
+        }
+	    return null;
+    }
+}
+</code></pre>
+<h3 id="2-7-2符号表的使用">2.7.2符号表的使用</h3>
+<p>无非就是存取符号表。</p>
+<div class="math-display">\[
+\begin{align}
+program&amp;\to \{top=\textbf{null}\}\\
+&amp;\qquad block\\\\
+block&amp;\to \ &#39;\{&#39;\ \{saved=top;top=\textbf{new} Env(top);\text{print}(&quot;\{&quot;);\}\\
+&amp;\qquad decls\ stmts&#39;\{&#39;\{top=saved;\text{print}(&quot;\}&quot;);\}\\\\
+decls&amp;\to decls\ decl\\
+&amp;\quad |\ \epsilon\\\\
+decl&amp;\to\ \textbf{type id};\{s=\textbf{new }Symbol;s.type=\textbf{type}.lexeme;top.put(\textbf{id}.lexeme,s);\}\\\\
+stmts&amp;\to\ stmts\ stmt\\
+&amp;\quad |\ \epsilon\\\\
+stmt&amp;\to block\\
+&amp;\quad |\ factor;\ \{print(&quot;;&quot;);\}\\\\
+factor&amp;\to\ \textbf{id}\ \{s=top.get(\textbf{id}.lexeme);\text{print}(\textbf{id}.lexeme);\text{print}(&quot;:&quot;);\text{print}(s.type);\}
+\end{align}
+\]</div>
+<h2 id="2-8生成中间代码">2.8生成中间代码</h2>
+<h3 id="2-8-1两种中间表达形式">2.8.1两种中间表达形式</h3>
+<ul>
+<li>
+<p>树型结构，包括语法分析树和（抽象）语法树：</p>
+<p>在语法分析过程中，将创建抽象语法树的结点来表示有意义的程序构造。随着分析的进行,  信息以与结点相关的属性的形式被添加到这些结点上。选择哪些属性要依据待完成的翻译来决定。</p>
+</li>
+<li>
+<p>线性表示形式，特别是<strong>三地址代码</strong>：</p>
+<p>三地址代码是一个由基本程序步骤组成的序列。如果我们想对代码做岀显著的优化，就需要这种表示形式。</p>
+</li>
+</ul>
+<p>编译器前端还会检查源程序是否遵循源语言的语法和语义规则。这种检查称为<strong>静态检查（static check）</strong>。静态检查确保 一些特定类型的程序错误，如类型不匹配。</p>
+<h3 id="2-8-2语法树的构造">2.8.2语法树的构造</h3>
+<div class="math-display">\[
+\begin{align}
+program&amp;\to block\ \{\text{return }block.n;\}\\\\
+block&amp;\to &#39;\{&#39;stmts&#39;\}&#39;\ \{block.n=stmts.n;\}\\\\
+stmts&amp;\to stmts_1\ stmt\ \{stmts.n=\textbf{new }Seq(stmts_1.n,stmt.n);\}\\
+&amp;\quad |\ \epsilon\ \{stmts.n=\textbf{null}\}\\\\
+stmt&amp;\to expr;\ \{stmt.n=\textbf{new }Eval(expr.n);\}\\
+&amp;\quad |\ \textbf{if}(expr)stmt_1\ \{stmt.n=\textbf{new }If(expr.n,stmt_1.n);\}\\\\
+&amp;\quad |\ \textbf{while}(expr)stmt_1\ \{stmt.n=\textbf{new }While(expr.n,stmt_1.n);\}\\\\
+&amp;\quad |\ \textbf{do }stmt_1\textbf{ while}(expr);\ \{stmt.n=\textbf{new }While(expr.n,stmt_1.n);\}\\\\
+&amp;\quad |\ block\ \{stmt.n=block.n\}\\\\
+expr&amp;\to rel=expr_1\ \{expr.n=\textbf{new }Assign(&#39;=&#39;,rel.n,expr_1.n);\}\\
+&amp;\quad |\ rel\ \{expr.n=rel.n\}\\\\
+rel&amp;\to rel_1&lt;add\ \{rel.n=\textbf{new }Rel(&#39;&lt;&#39;,rel_1.n,add.n);\}\\
+&amp;\quad |\ rel_1&lt;=add\ \{rel.n=\textbf{new }Rel(&#39;\le&#39;,rel_1.n,add.n);\}\\
+&amp;\quad |\ add\ \{rel.n=add.n;\}\\\\
+add&amp;\to add_1+term\{add.n=\textbf{new }Op(&#39;+&#39;,add_1.n,term.n);\}\\
+&amp;\quad |\ term\ \{add.n=term.n;\}\\\\
+term&amp;\to term_1*factor\ \{term.n=\textbf{new }Op(&#39;*&#39;,term_1.n,factor.n);\}\\
+&amp;\quad |\ factor\ \{term.n=factor.n;\}\\\\
+factor&amp;\to\ (expr)\ \{factor.n=expr.n\}\\
+&amp;\quad |\ \textbf{num}\ \{factor.n=\textbf{new }Num(\textbf{num}.value);\}
+\end{align}
+\]</div>
+<h3 id="2-8-3静态检查">2.8.3静态检查</h3>
+<p>静态检查包括：</p>
+<ul>
+<li>
+<p><strong>语法检查</strong>：例如</p>
+<ul>
+<li>任何作用域内同一个标识符最多只能声明一次；</li>
+<li>一个<code>break</code>语句必须处于一个循环或<code>switch</code>语句之内。</li>
+</ul>
+<p>有些约束都是语法要求，但是它们并没有包括在用于语法分析的文法中。</p>
+</li>
+<li>
+<p><strong>类型检查</strong>：如果必须要进行类型转换，比如将一个浮点数与一个整数相加时，类型检査器就会在语法树中插入一个运算符来表示这个转换。</p>
+</li>
+</ul>
+<p>类型检査规则按照抽象语法中<strong>运算符/运算分量的结构</strong>进行描述。</p>
+<blockquote>
+<p>假设运算符<span class="math-inline">\(\textbf{rel}\)</span>表示关系运算符，那么它的类型规则是：它的两个运算分量必须具有相同的类型，而其结果为布尔类型。</p>
+</blockquote>
+<p>下面的情况会导致一些例外：</p>
+<ul>
+<li><strong>自动类型转换</strong>：程序设计语言的定义指明了允许的自动类型转换方式。比如，在C++中会把整数转为浮点数以让把一个整数和一个浮点数比较合法。</li>
+<li><strong>重载</strong>：我们可以通过已知的运算分量类型和结果类型来判断一个重载的运算符的含义。</li>
+</ul>
+<h3 id="2-8-4三地址码">2.8.4三地址码</h3>
+<p>抽象语法树构造完成，就可以计算树中各结点的属性值并执行各结点中的代码片段，进行进一步的分析和综合。我们将说明如何通过遍历语法树来生成三地址代码。</p>
+<p><strong>三地址指令</strong></p>
+<p>三地址代码是由如下形式的指令组成的序列</p>
+<div class="math-display">\[
+x=y\textbf{ op }z
+\]</div>
+<p>其中<span class="math-inline">\(x\)</span>、<span class="math-inline">\(y\)</span>和<span class="math-inline">\(z\)</span>可以是名字、常量或由编译器生成的临时量，<span class="math-inline">\(\textbf{op}\)</span>表示一个运算符。</p>
+<p>特别地，数组：</p>
+<div class="math-display">\[
+x[y]=z\\
+x=y[z]
+\]</div>
+<p>拷贝值：</p>
+<div class="math-display">\[
+x=y
+\]</div>
+<p>指令控制流：</p>
+<div class="math-display">\[
+if\text{ False }x\text{ goto }L\\
+if\text{ True }x\text{ goto }L\\
+\text{goto }L
+\]</div>
+<p>每个指令可以加上若干前缀<span class="math-inline">\(L\)</span>，作为跳转标志。</p>
+<p><strong>语句的翻译</strong></p>
+<p>如下例子，该代码将高级语言的结构化语句<code>if (E) S</code>翻译为三地址码逻辑结构：</p>
+<pre><code class="language-java">class If extends Stmt {
+    Expr E; Stmt S;
+    public If(Expr x, Stmt y) { E = x; S = y; after = newlabel(); }
+    public void gen() {
+        Expr n = E.rvalue();
+        emit(&quot;ifFalse&quot; + n.toString() + &quot;goto&quot; + after);
+        S.gen();
+        emit(after + &quot;:&quot;);
+    }
+}
+</code></pre>
+<pre><code>    ifFalse n goto after
+after:
+</code></pre>
+<p>我们还提供了针对<code>if (E) S1 else S2</code>的翻译方案：</p>
+<pre><code class="language-java">class IfElse extends Stmt {
+    Expr E; Stmt S1, S2;
+    public IfElse(Expr x, Stmt y, Stmt z) {
+        E = x; S1 = y; S2 = z;
+        elseLabel = newlabel();
+        after = newlabel();
+    
+    public void gen() {
+        Expr n = E.rvalue();
+        emit(&quot;ifFalse &quot; + n.toString() + &quot; goto &quot; + elseLabel);
+        S1.gen();
+        emit(&quot;goto &quot; + after);
+        emit(elseLabel + &quot;:&quot;);
+        S2.gen();
+        emit(after + &quot;:&quot;);
+    }
+}
+</code></pre>
+<pre><code>t1 = E
+    ifFalse t1 goto L1
+    S1
+    goto L2
+L1:
+    S2
+L2:
+</code></pre>
+<p><code>While (E) S</code>的翻译方案：</p>
+<pre><code class="language-java">class While extends Stmt {
+    Expr E; Stmt S;
+    public While(Expr x, Stmt y) {
+        E = x; S = y;
+        begin = newlabel();
+        after = newlabel();
+    }
+    public void gen() {
+        emit(begin + &quot;:&quot;);
+        Expr n = E.rvalue();
+        emit(&quot;ifFalse &quot; + n.toString() + &quot; goto &quot; + after);
+        S.gen();
+        emit(&quot;goto &quot; + begin);
+        emit(after + &quot;:&quot;);
+    }
+}
+</code></pre>
+<pre><code>L1:
+    t1 = E
+    ifFalse t1 goto L2
+    S
+    goto L1
+L2:
+</code></pre>
+<p><strong>表达式的翻译</strong></p>
+<p>我们将考虑包含二目运算符<span class="math-inline">\(\textbf{op}\)</span>、数组访问和赋值运算，并包含常量及标识符的表达式。为了简单起见，我们要求在数组访问<code>y[z]</code>中，<code>y</code>必须为标识符。</p>
+<p>对于<code>a[i] = 2 * a[j - k]</code>，以下将生成：</p>
+<pre><code class="language-java">Expr lvalue(x: Expr) {
+    if (x是一个 Id 结点) return x;
+    else if (x 是一个 Access(y,z)结点，且y是一个Id结点) {
+        return new Access(y, rvalue(z));
+    }
+    else error;
+}
+</code></pre>
+<pre><code class="language-java">Expr rvalue(x: Expr) {
+    if (x 是一个 Id 或者 Constant 结点) return x;
+    else if (x 是一个 Op(op, y, z) 或者 Rel(op, y, z) 结点) {
+        t = 新的临时名字;
+        生成对应于 t = rvalue(y) op rvalue(z)的指令串;
+        return 一个代表t的新结点;
+    }
+    else if (x 是一个 Access (y, z) 结点) {
+        t = 新的临时名字;
+        调用 lvalue(x), 它返回一个 Access(y,z&#39;) 的结点;
+        生成对应于 t = Access(y, z&#39;)的指令串;
+        return 一个代表 t 的新结点;
+    }
+    else if (x 是一个 Assign(y, z) 结点) {
+        z&#39; = rvalue(z);
+        生成对应于 lvalue(y) = z&#39; 的指令串;
+        return z&#39;;
+    }
+}
+</code></pre>
+<pre><code>t3 = j - k
+t2 = a[t3]
+t1 = 2 * t2
+a[i] = t1
+</code></pre>
+<p><strong>改进表达式的代码</strong></p>
+<ul>
+<li>
+<p>对于<code>t = i +1; i = t</code>，某些情况下可以合并为<code>i = i + 1</code>。</p>
+</li>
+<li>
+<p>若上下文指示左部是<code>x</code>而不是<code>a[t]</code>，对于<code>x = y + z;</code>，可以从</p>
+<pre><code>t = y + z
+x = y
+</code></pre>
+<p>改为</p>
+<pre><code>x = y + z
+</code></pre>
+<p>这个更改不作用于<code>a[t]</code>，因为<code>a[t]</code>本身就占用了2个地址。</p>
+</li>
+</ul>
+<h3 id="2-8-5练习">2.8.5练习</h3>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>为<code>For(E1; E2; E3) S</code>定义一个类<span class="math-inline">\(For\)</span>。</p>
+<p><code>for</code>等价于：</p>
+<pre><code class="language-c">E1;
+while (E2) {
+    S;
+    E3;
+}
+</code></pre>
+<p>可以定义为</p>
+<pre><code class="language-java">class For extends Stmt {
+    Stmt E1; Expr E2; Stmt E3; Stmt S;
+    public For(Stmt x1, Expr x2, Stmt x3, Stmt y) {
+        E1 = x1; E2 = x2; E3 = x3; S = y;
+        begin = newlabel();
+        after = newlabel();
+    }
+    public void gen() {
+        E1.gen();
+        emit(begin + &quot;:&quot;);
+        Expr n = E2.rvalue();
+        emit(&quot;ifFalse &quot; + n.toString() + &quot; goto &quot; + after);
+        S.gen();
+        E3.gen();
+        emit(&quot;goto &quot; + begin);
+        emit(after + &quot;:&quot;);
+    }
+}
+</code></pre>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>C中没有原生布尔类型。试说明C语言的编译器可能使用什么方法将一个<code>if</code>语句翻译成为三地址代码。</p>
+</div>
+</div>
+
+    </main>
+  </div>
+</body>
+</html>

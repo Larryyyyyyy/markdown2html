@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title></title>
+  <style>
+:root {
+  --bg: #ffffff;
+  --fg: #1f2328;
+  --muted: #59636e;
+  --border: #d0d7de;
+  --code-bg: #f6f8fa;
+  --accent: #0969da;
+  --tip-border: #1a7f37;
+  --tip-bg: #dafbe133;
+  --warn-border: #9a6700;
+  --warn-bg: #fff8c566;
+  --important-border: #8250df;
+  --important-bg: #fbefff66;
+  --caution-border: #cf222e;
+  --caution-bg: #ffebe966;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.7;
+  color: var(--fg);
+  background: var(--bg);
+}
+.layout {
+  display: flex;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  gap: 2.5rem;
+}
+.toc {
+  width: 240px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 1.5rem;
+  align-self: flex-start;
+  max-height: calc(100vh - 3rem);
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+  padding-right: 1rem;
+  font-size: 0.88rem;
+}
+.toc-title { font-weight: 600; margin-bottom: 0.6rem; color: var(--fg); }
+.toc ul { list-style: none; padding: 0; margin: 0; }
+.toc li { margin: 0.25rem 0; }
+.toc a { color: var(--muted); text-decoration: none; }
+.toc a:hover { color: var(--accent); }
+.toc-l2 { padding-left: 0.75rem; }
+.toc-l3 { padding-left: 1.5rem; }
+.toc-l4 { padding-left: 2.25rem; }
+.markdown-body { flex: 1; min-width: 0; }
+.markdown-body h1, .markdown-body h2 {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.3em;
+  margin-top: 1.8em;
+}
+.markdown-body h3 { margin-top: 1.4em; }
+.markdown-body p { margin: 0.8em 0; }
+.markdown-body blockquote {
+  margin: 1rem 0;
+  padding: 0.25rem 1rem;
+  color: var(--muted);
+  border-left: 4px solid var(--border);
+}
+.callout {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--accent);
+  border-radius: 6px;
+  background: var(--code-bg);
+}
+.callout-tip { border-left-color: var(--tip-border); background: var(--tip-bg); }
+.callout-warning { border-left-color: var(--warn-border); background: var(--warn-bg); }
+.callout-important { border-left-color: var(--important-border); background: var(--important-bg); }
+.callout-caution { border-left-color: var(--caution-border); background: var(--caution-bg); }
+.callout-title { font-weight: 700; margin-bottom: 0.4rem; }
+.callout-tip .callout-title { color: var(--tip-border); }
+.callout-warning .callout-title { color: var(--warn-border); }
+.callout-important .callout-title { color: var(--important-border); }
+.callout-caution .callout-title { color: var(--caution-border); }
+.callout-body > :first-child { margin-top: 0; }
+.callout-body > :last-child { margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid var(--border); padding: 0.5rem 0.75rem; }
+thead th { background: var(--code-bg); font-weight: 600; }
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  background: var(--code-bg);
+  padding: 0.15em 0.35em;
+  border-radius: 4px;
+}
+pre {
+  background: var(--code-bg);
+  padding: 1rem;
+  border-radius: 6px;
+  overflow-x: auto;
+}
+pre code { background: none; padding: 0; }
+img { max-width: 100%; height: auto; border-radius: 4px; }
+.math-display { overflow-x: auto; margin: 1rem 0; }
+@media (max-width: 860px) {
+  .layout { flex-direction: column; }
+  .toc { position: static; width: 100%; max-height: none; border-right: none; border-bottom: 1px solid var(--border); padding: 0 0 1rem; }
+}
+</style>
+  <script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['\\(', '\\)']],
+    displayMath: [['\\[', '\\]']],
+    processEscapes: false
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+  }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="toc"><div class="toc-title">目录</div><ul>
+  <li class="toc-l1"><a href="#6-中间代码生成">6.中间代码生成</a></li>
+  <li class="toc-l2"><a href="#6-1语法树的变体">6.1语法树的变体</a></li>
+  <li class="toc-l3"><a href="#6-1-3练习">6.1.3练习</a></li>
+  <li class="toc-l2"><a href="#6-2三地址码">6.2三地址码</a></li>
+  <li class="toc-l3"><a href="#6-2-1地址和指令">6.2.1地址和指令</a></li>
+  <li class="toc-l3"><a href="#6-2-2四元式表示">6.2.2四元式表示</a></li>
+  <li class="toc-l3"><a href="#6-2-3三元式表示">6.2.3三元式表示</a></li>
+  <li class="toc-l3"><a href="#6-2-4静态单赋值形式">6.2.4静态单赋值形式</a></li>
+  <li class="toc-l3"><a href="#6-2-5练习">6.2.5练习</a></li>
+  <li class="toc-l2"><a href="#6-3类型和声明">6.3类型和声明</a></li>
+  <li class="toc-l3"><a href="#6-3-1类型表达式">6.3.1类型表达式</a></li>
+  <li class="toc-l3"><a href="#6-3-2类型等价">6.3.2类型等价</a></li>
+  <li class="toc-l3"><a href="#6-3-3声明">6.3.3声明</a></li>
+  <li class="toc-l3"><a href="#6-3-4局部变量名的存储布局">6.3.4局部变量名的存储布局</a></li>
+  <li class="toc-l3"><a href="#6-3-5声明的序列">6.3.5声明的序列</a></li>
+  <li class="toc-l3"><a href="#6-3-6记录和类中的字段">6.3.6记录和类中的字段</a></li>
+  <li class="toc-l3"><a href="#6-3-7练习">6.3.7练习</a></li>
+  <li class="toc-l2"><a href="#6-4表达式的翻译">6.4表达式的翻译</a></li>
+  <li class="toc-l3"><a href="#6-4-1表达式中的运算">6.4.1表达式中的运算</a></li>
+  <li class="toc-l3"><a href="#6-4-2增量翻译">6.4.2增量翻译</a></li>
+  <li class="toc-l3"><a href="#6-4-3数组元素的寻址">6.4.3数组元素的寻址</a></li>
+  <li class="toc-l3"><a href="#6-4-4数组引用的翻译">6.4.4数组引用的翻译</a></li>
+  <li class="toc-l3"><a href="#6-4-5练习">6.4.5练习</a></li>
+  <li class="toc-l2"><a href="#6-5类型检查">6.5类型检查</a></li>
+  <li class="toc-l3"><a href="#6-5-1类型检查规则">6.5.1类型检查规则</a></li>
+  <li class="toc-l3"><a href="#6-5-2类型转换">6.5.2类型转换</a></li>
+  <li class="toc-l3"><a href="#6-5-3函数和运算符的重载">6.5.3函数和运算符的重载</a></li>
+  <li class="toc-l3"><a href="#6-5-4类型推导和多态函数">6.5.4类型推导和多态函数</a></li>
+  <li class="toc-l3"><a href="#6-5-5一个合一算法">6.5.5一个合一算法</a></li>
+  <li class="toc-l3"><a href="#6-5-6练习">6.5.6练习</a></li>
+  <li class="toc-l2"><a href="#6-6控制流">6.6控制流</a></li>
+  <li class="toc-l3"><a href="#6-6-1布尔表达式">6.6.1布尔表达式</a></li>
+  <li class="toc-l3"><a href="#6-6-2短路代码">6.6.2短路代码</a></li>
+  <li class="toc-l3"><a href="#6-6-3控制流语句">6.6.3控制流语句</a></li>
+  <li class="toc-l3"><a href="#6-6-4布尔表达式的控制流翻译">6.6.4布尔表达式的控制流翻译</a></li>
+  <li class="toc-l3"><a href="#6-6-5避免生成冗余的goto指令">6.6.5避免生成冗余的goto指令</a></li>
+  <li class="toc-l3"><a href="#6-6-6布尔值与转跳代码">6.6.6布尔值与转跳代码</a></li>
+  <li class="toc-l3"><a href="#6-6-7练习">6.6.7练习</a></li>
+  <li class="toc-l2"><a href="#6-7回填">6.7回填</a></li>
+</ul></aside>
+
+    <main class="markdown-body">
+<h1 id="6-中间代码生成">6.中间代码生成</h1>
+<h2 id="6-1语法树的变体">6.1语法树的变体</h2>
+<p>语法树中的各个结点代表了源程序的构造，一个结点的所有子结点反映了该结点对应构造的有意义的组成成分。为表达式构建的<strong>有向无环图（Directed Acyclic Graph，DAG）</strong>指出了表达式中的公共子表达式。</p>
+<p>与语法分析树有些不同的是，DAG的结点可能有多个父结点，也就是说这个结点是个公共子结点。比如表达式</p>
+<div class="math-display">\[
+a+a*(b-c)+(b-c)*d
+\]</div>
+<p><img src="./pictures/image-20261129164358601.png" alt="image-20261129164358601" /></p>
+<p>SDD既可以构造语法树，也可以构造DAG，在构造DAG结点时每次构造之前都会检查是否已存在这样的结点。如果已存在结点，就返回已有结点，否则构建新结点。</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>产生式</th>
+<th>语义规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><span class="math-inline">\(E\to E_1+T\)</span></td>
+<td><span class="math-inline">\(E.node=\textbf{new }Node(&#39;+&#39;,E_1.node,T.node)\)</span></td>
+</tr>
+<tr>
+<td>2</td>
+<td><span class="math-inline">\(E\to E_1-T\)</span></td>
+<td><span class="math-inline">\(E.node=\textbf{new }Node(&#39;-&#39;,E_1.node,T.node)\)</span></td>
+</tr>
+<tr>
+<td>3</td>
+<td><span class="math-inline">\(E\to T\\T\to T_1*F\)</span></td>
+<td><span class="math-inline">\(E.node=T.node\\T.node=\textbf{new }Node(&#39;*&#39;,T_1.node,F.node)\)</span></td>
+</tr>
+<tr>
+<td>4</td>
+<td><span class="math-inline">\(T\to(E)\)</span></td>
+<td><span class="math-inline">\(T.node=E.node\)</span></td>
+</tr>
+<tr>
+<td>5</td>
+<td><span class="math-inline">\(T\to\textbf{id}\)</span></td>
+<td><span class="math-inline">\(T.node=\textbf{new }Leaf(\textbf{id},\textbf{id}.entry)\)</span></td>
+</tr>
+<tr>
+<td>6</td>
+<td><span class="math-inline">\(T\to\textbf{num}\)</span></td>
+<td><span class="math-inline">\(T.node=\textbf{new }Leaf(\textbf{num},\textbf{num}.entry)\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>通常语法树或DAG的结点存放在记录数组中，每个记录第一个字段是运算符代码，也是该结点的标号；叶结点可能有一个存放词法值的字段，而内部结点可能有两个指向其左右运算数的字段。</p>
+<p>在这样的一个数组中，我们只需要给定结点对应的整数下标就可以引用该结点了。而这个下标被称为表达式的<strong>值编码（value number）</strong>。通常为了防止结点太多所造成的巨大的搜索开销，可以用Hash的方法实现，加快创建结点时的搜索。</p>
+<h3 id="6-1-3练习">6.1.3练习</h3>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>为下面的表达式构造DAG</p>
+<div class="math-display">\[
+((x+y)-((x+y)*(x-y)))+((x+y)*(x-y))
+\]</div>
+<p><img src="./pictures/image-20261130103836892.png" alt="image-20261130103836892" /></p>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>为下列表达式构造DAG，且指出它们的每个子表达式的值编码。假定<span class="math-inline">\(+\)</span>是左结合的。</p>
+<ol>
+<li><span class="math-inline">\(a+b+(a+b)\)</span></li>
+<li><span class="math-inline">\(a+b+a+b\)</span></li>
+<li><span class="math-inline">\(a+a+(a+a+a+(a+a+a+a))\)</span></li>
+</ol>
+</div>
+</div>
+<h2 id="6-2三地址码">6.2三地址码</h2>
+<p>三地址码中一条指令的右侧最多有一个运算符，因此<span class="math-inline">\(x+y∗z\)</span>这样的代码可能被翻译成</p>
+<div class="math-display">\[
+\begin{align}
+&amp;t_1=y*z\\
+&amp;t_2=x+t_1\\
+\end{align}
+\]</div>
+<h3 id="6-2-1地址和指令">6.2.1地址和指令</h3>
+<p>三地址码基于两个基本概念：地址和指令。</p>
+<p>地址通常具有以下形式之一：</p>
+<ul>
+<li><strong>名字</strong>：为方便起见，允许源程序名字作为三地址码的地址。实现中通常是指向符号表的指针</li>
+<li><strong>常量</strong></li>
+<li><strong>编译器生成的临时变量</strong></li>
+</ul>
+<p>还有其他一些三地址指令的形式：</p>
+<ul>
+<li>形如<code>x = y op z</code>的赋值指令，其中<code>op</code>是双目运算符，<code>x/y/z</code>是地址</li>
+<li>形如<code>x = op y</code>的赋值指令，其中<code>op</code>是单目运算符，<code>x/y</code>是地址</li>
+<li>形如<code>x = y</code>的复制指令，将<code>y</code>的值赋给<code>x</code></li>
+<li>无条件转移指令<code>goto L</code>，下一步执行的指令为标号为<code>L</code>的三地址码</li>
+<li>形如<code>if x goto L</code>或<code>if False x goto L</code>的条件转移指令，当条件<code>x</code>为假时转移到标号为<code>L</code>的三地址码，否则顺序执行下一指令</li>
+<li>形如<code>if x relop y goto L</code>条件转移指令，如果<code>x</code>和<code>y</code>满足<code>relop</code>关系则跳转，否则顺序执行</li>
+<li>过程调用<code>call p,n</code>，参数传递<code>param x</code>，返回指令<code>return y</code></li>
+<li>带下标的指令<code>x[i] = y</code>和<code>x = y[i]</code></li>
+<li>形如<code>x = &amp;y</code>、<code>x = *y</code>或<code>*x = y</code>的地址及指针赋值指令</li>
+</ul>
+<p>比方说语句<code>do i = i + 1; while (a[i] &lt; v);</code>可以翻译为三地址码</p>
+<pre><code class="language-plaintext">L:  t1 = i + 1
+    i = t1
+    t2 = i * 8
+    t3 = a [ t2 ]
+    if t3 &lt; v goto L
+</code></pre>
+<h3 id="6-2-2四元式表示">6.2.2四元式表示</h3>
+<p>在数据结构上的表示方法，常用四元式、三元式和间接三元式这三种描述方式。</p>
+<p><strong>四元式（quadruple）</strong>有四个字段，分别是<code>op</code>、<code>arg1</code>、<code>arg2</code>和<code>result</code>，其中<code>op</code>是运算符的内部编码。比如三地址码<code>x=y+z</code>可以用四元式<code>(=, y, z, x)</code>表示。但有一些特例：</p>
+<ol>
+<li>形如<code>x = -y</code>这样的单目运算符和赋值运算符<code>x = y</code>，不使用<code>arg2</code></li>
+<li>形如<code>param</code>这样的运算既不使用<code>arg2</code>也不使用<code>result</code></li>
+<li>条件或非条件转移指令将目标标号存入<code>result</code>字段</li>
+</ol>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<p>比如说语句 <code>a = b * -c + b * -c</code>，可以得到三地址码</p>
+<pre><code class="language-plaintext">t1 = minus c
+t2 = b * t1
+t3 = minus c
+t4 = b * t3
+t5 = t2 + t4
+a = t5
+</code></pre>
+<p>得到四元式</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>No</th>
+<th>op</th>
+<th>arg1</th>
+<th>arg2</th>
+<th>result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><span class="math-inline">\(-\)</span></td>
+<td><code>c</code></td>
+<td></td>
+<td><code>t1</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><span class="math-inline">\(*\)</span></td>
+<td><code>b</code></td>
+<td><code>t1</code></td>
+<td><code>t2</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><span class="math-inline">\(-\)</span></td>
+<td><code>c</code></td>
+<td></td>
+<td><code>t3</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><span class="math-inline">\(*\)</span></td>
+<td><code>b</code></td>
+<td><code>t3</code></td>
+<td><code>t4</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><span class="math-inline">\(+\)</span></td>
+<td><code>t2</code></td>
+<td><code>t4</code></td>
+<td><code>t5</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td><span class="math-inline">\(=\)</span></td>
+<td><code>t5</code></td>
+<td></td>
+<td><code>a</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<h3 id="6-2-3三元式表示">6.2.3三元式表示</h3>
+<p><strong>三元式（triple）</strong>只有<code>op</code>、<code>arg1</code>、<code>arg2</code>三个字段，四元式中<code>result</code>字段主要保留的是临时变量，因此三元式中用运算的位置表示其结果。但是像<code>x[i] = y</code>这样的三元式，需要两个条目，我们可以把<code>x</code>和<code>i</code>置于同一个三元式，<code>y</code>置于另一个三元式。</p>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<p>作为语句<code>a = b * -c + b * -c</code>，可以得到三元式</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>No</th>
+<th>op</th>
+<th>arg1</th>
+<th>arg2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><span class="math-inline">\(-\)</span></td>
+<td><code>c</code></td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td><span class="math-inline">\(*\)</span></td>
+<td><code>b</code></td>
+<td><code>(1)</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><span class="math-inline">\(-\)</span></td>
+<td><code>c</code></td>
+<td></td>
+</tr>
+<tr>
+<td>4</td>
+<td><span class="math-inline">\(*\)</span></td>
+<td><code>b</code></td>
+<td><code>(2)</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><span class="math-inline">\(+\)</span></td>
+<td><code>(1)</code></td>
+<td><code>(3)</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td><span class="math-inline">\(=\)</span></td>
+<td><code>a</code></td>
+<td><code>(4)</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p>对于优化器来说，指令的位置会经常发生变化，此时四元式用临时变量引用结果，不会有任何变化，但三元式中使用位置引用结果的，这将导致需要频繁修改指令。</p>
+<p><strong>间接三元式（indirect triple）</strong>包含了一个指向三元式的指针列表，而不是指向序列本身。在优化重排三元式时，可以直接对间接的指针列表进行重排，不会影响三元式本身。</p>
+<h3 id="6-2-4静态单赋值形式">6.2.4静态单赋值形式</h3>
+<p><strong>静态单赋值形式（static single assignment，SSA）</strong>是另一种中间表示，它有利于实现某种类型的代码优化。SSA中所有的赋值都是针对具有不同名字的变量。</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>三地址码</th>
+<th>SSA</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>p = a + b</code></td>
+<td><code>p1 = a + b</code></td>
+</tr>
+<tr>
+<td><code>q = p - c</code></td>
+<td><code>q1 = p1 - c</code></td>
+</tr>
+<tr>
+<td><code>p = q * d</code></td>
+<td><code>p2 = q1 * d</code></td>
+</tr>
+<tr>
+<td><code>p = e - p</code></td>
+<td><code>p3 = e - p2</code></td>
+</tr>
+<tr>
+<td><code>q = p + q</code></td>
+<td><code>q2 = p3 + q1</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>在一个程序中，同一个变量可能在两个不同的控制流中被赋值，比如</p>
+<div class="math-display">\[
+\begin{align}
+&amp;\textbf{if }(flag)x=-1;\textbf{ else }x=1;\\
+&amp;y=x*a;\\
+\end{align}
+\]</div>
+<p>但是最终<code>y</code>的取值，应该由哪个<code>x</code>变量决定。SSA给出的解决方案是<span class="math-inline">\(\phi\)</span>函数，将<code>x</code>的两处赋值合并起来，最终得到的是</p>
+<div class="math-display">\[
+\begin{align}
+&amp;\textbf{if }(flag)x_1=-1;\textbf{ else }x_2=1;\\
+&amp;x_3=\phi(x_1,x_2);\\
+\end{align}
+\]</div>
+<h3 id="6-2-5练习">6.2.5练习</h3>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>将算术表达式<code>a+-(b+c)</code>翻译成</p>
+<ol>
+<li>
+<p>抽象语法树</p>
+</li>
+<li>
+<p>四元式序列</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>No</th>
+<th>op</th>
+<th>arg1</th>
+<th>arg2</th>
+<th>result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><span class="math-inline">\(+\)</span></td>
+<td><code>b</code></td>
+<td><code>c</code></td>
+<td><code>t1</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><span class="math-inline">\(-\)</span></td>
+<td><code>t1</code></td>
+<td></td>
+<td><code>t2</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><span class="math-inline">\(+\)</span></td>
+<td><code>a</code></td>
+<td><code>t2</code></td>
+<td><code>t3</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</li>
+<li>
+<p>三元式序列</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>No</th>
+<th>op</th>
+<th>arg1</th>
+<th>arg2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><span class="math-inline">\(+\)</span></td>
+<td><code>b</code></td>
+<td><code>c</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><span class="math-inline">\(-\)</span></td>
+<td><code>(1)</code></td>
+<td></td>
+</tr>
+<tr>
+<td>3</td>
+<td><span class="math-inline">\(+\)</span></td>
+<td><code>a</code></td>
+<td><code>(2)</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</li>
+<li>
+<p>间接三元式序列</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>对下列赋值语句重复上述练习</p>
+<ol>
+<li>
+<p><code>a=b[i]+c[j]</code></p>
+<p>仅展示四元式：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>No</th>
+<th>op</th>
+<th>arg1</th>
+<th>arg2</th>
+<th>result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><span class="math-inline">\(*\)</span></td>
+<td><code>i</code></td>
+<td><code>4</code></td>
+<td><code>t1</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><span class="math-inline">\(=[]\)</span></td>
+<td><code>b</code></td>
+<td><code>t1</code></td>
+<td><code>t2</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><span class="math-inline">\(*\)</span></td>
+<td><code>j</code></td>
+<td><code>4</code></td>
+<td><code>t3</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><span class="math-inline">\(=[]\)</span></td>
+<td><code>c</code></td>
+<td><code>t3</code></td>
+<td><code>t4</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><span class="math-inline">\(+\)</span></td>
+<td><code>t2</code></td>
+<td><code>t4</code></td>
+<td><code>t5</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td><span class="math-inline">\(=\)</span></td>
+<td><code>t5</code></td>
+<td></td>
+<td><code>a</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</li>
+<li>
+<p><code>a[i]=b*c-b*d</code></p>
+</li>
+<li>
+<p><code>x=f(y+1)+2</code></p>
+</li>
+<li>
+<p><code>x=*p+&amp;y</code></p>
+</li>
+</ol>
+</div>
+</div>
+<h2 id="6-3类型和声明">6.3类型和声明</h2>
+<ul>
+<li>
+<p><strong>类型检查（type checking）</strong></p>
+<p>用一组逻辑规则来推理一个程序在运行时的行为。保证运算分量的类型和运算符的预期相匹配。</p>
+</li>
+<li>
+<p><strong>翻译时的应用（translation application）</strong></p>
+<p>根据一个名字的类型，编译器可以确定这个名字在运行时需要多大的存储空间，或者其他需要类型信息的地方。</p>
+</li>
+</ul>
+<h3 id="6-3-1类型表达式">6.3.1类型表达式</h3>
+<p>类型也有自己的结构，也就是我们说的<strong>类型表达式（type expression）</strong>。类型表达式可能是基本类型，也可能通过将类型构造算子（运算符）作用于类型表达式。基本类型的集合和类型构造算子根据被检查的具体语言而定。就像<code>int[2][3]</code>被解释为<code>array(2, array(3, integer))</code></p>
+<ul>
+<li>基本类型是一个类型表达式</li>
+<li>类名是一个类型表达式</li>
+<li>将类型构造算子<code>array</code>作用一个数字和一个类型表达式，可以得到一个类型表达式</li>
+<li>一个记录是包含有名字段的数据结构，将<code>record</code>类型构造算子应用于字段名和相应的类型可以构造得到一个类型表达式</li>
+<li>使用类型构造算子<span class="math-inline">\(\to\)</span>可以构造得到函数类型的类型表达式</li>
+<li>如果<code>s</code>和<code>t</code>是类型表达式，那么可以使用笛卡尔积<span class="math-inline">\(s\times t\)</span>描述类型的列表或元组，且假定<span class="math-inline">\(\times\)</span>是左结合的，且享有最高优先级</li>
+<li>类型表达式的值可以为该类型的变量</li>
+</ul>
+<p>图是表示类型表达式的方便方法，内部结点表示类型构造算子，而叶结点可以是基本类型、类型名或类型变量。这与构造DAG的结点的值编码方式类似。</p>
+<h3 id="6-3-2类型等价">6.3.2类型等价</h3>
+<p>如果两个类型表达式相等，那么这两个类型等价。不过在给一个类型表达式起别名时，在类型表达式中的别名代表一个类型，还是另一个类型表达式的缩写。</p>
+<p>当用图表示类型表达式时，只有以下的某个条件成立时，两种类型之间<strong>结构等价（structurally equivalent）</strong>。如果类型名仅表示自身，那么前两个定义了类型表达式的<strong>名等价（name equivalence）</strong>关系</p>
+<ul>
+<li>它们是相同的基本类型</li>
+<li>它们是将相同的类型构造算子应用于结构等价的类型而构造得到</li>
+<li>一个类型是另一个类型表达式的别名</li>
+</ul>
+<p>如果使用与DAG结点的编码方式，那么名等价表达式将被赋予相同的值编码。</p>
+<h3 id="6-3-3声明">6.3.3声明</h3>
+<p>在研究类型及其声明时，将使用一个经过化简的文法，一次只声明一个名字。</p>
+<div class="math-display">\[
+\begin{align}
+&amp;D\to T\textbf{id};D|\epsilon\\
+&amp;T\to BC|\textbf{record}&#39;\{&#39;D&#39;\}&#39;\\
+&amp;B\to\textbf{int}|\textbf{float}\\
+&amp;C\to\epsilon|[\textbf{num}]C
+\end{align}
+\]</div>
+<h3 id="6-3-4局部变量名的存储布局">6.3.4局部变量名的存储布局</h3>
+<p>从变量的类型可以得知类型信息或所需的内存占用。在编译时，可以使用这些数量为每个名字分配一个相对地址。名字的类型和相对地址信息保存在相应的符号表条目中。对于字符串这样的变长数据，以及动态数组这样的只有运行时才能确定大小的数据，处理方法是为这些数据的指针保留一个已知的固定大小的存储区域。</p>
+<p>假设存储区域是连续的字节块，其中字节是可寻址的最小内存单位。一个字节通常有8bit，若干字节组成一个机器字。多字节数据对像往往被存储在一段连续的字节中，并以初始字节的地址作为该数据对象的地址。</p>
+<p>类型的<strong>宽度（width）</strong>是指该类型的每个对象需要多少存储单元。一个基本类型需要整数个字节，为方便访问，数组和类这样的组合类型数据分配的内存是一个连续存储的字节块。</p>
+<p>因此我们可以给出上一节中给出的示例的SDT，在这个SDT中，每个非终结符使用综合属性<code>type</code>和<code>width</code>记录类型信息，并有继承属性<code>t</code>和<code>w</code>传递类型信息。</p>
+<div class="math-display">\[
+\begin{align}
+&amp;T\to B\{t=B.type;w=B.width;\}\\
+&amp;\qquad\ C\{T.type=C.type;T.width=C.width;\}\\
+&amp;B\to\textbf{int}\{B.type=integer;B.width=4;\}\\
+&amp;B\to\textbf{float}\{B.type=float;B.width=8;\}\\
+&amp;C\to\epsilon\{C.type=t;C.width=w;\}\\
+&amp;C\to[\textbf{num}]C_1\{C.type=array(\textbf{num}.value,C_1.type);\\
+&amp;\qquad\qquad\qquad\ \ \  C.width=\textbf{num}.value\times C_1.width;\}
+\end{align}
+\]</div>
+<p>现在还不足以支持我们为及其相关的特性进行优化，比如地址与机器字对齐。</p>
+<h3 id="6-3-5声明的序列">6.3.5声明的序列</h3>
+<p>像C和Java这样的语言支持将单个过程中的所有声明作为一个组进行处理。这些声明可能分布在一个Java过程中，但仍然能够在分析过程处理它们。比如使用offset作为跟踪下一个可用的相对地址的变量。</p>
+<p>在声明序列之前，将offset设置为0，每处理一个变量时，将其加入符号表，并将相对地址设置为当前的offset，并为offset累加上当前变量的width。</p>
+<div class="math-display">\[
+\begin{align}
+&amp;P\to\{offset=0;\}\\
+&amp;\qquad\ D\\
+&amp;D\to T\textbf{id};\{top.put(\textbf{id}.lexeme,T.type,offset);\\
+&amp;\qquad\qquad\quad offset=offset+T.width;\}\\
+&amp;\qquad\ D_1\\
+&amp;D\to\epsilon
+\end{align}
+\]</div>
+<h3 id="6-3-6记录和类中的字段">6.3.6记录和类中的字段</h3>
+<p>上一节介绍的方案还可以用于记录和类中的字段。但需要注意</p>
+<ul>
+<li>记录或类中的各个字段名称必须不同</li>
+<li>字段的偏移量（相对地址）是相对于该记录或类的数据区地址而言的</li>
+</ul>
+<p>由于外部可能和内部名称相同，但它们属于不同的作用域，其地址也各不相同。因此方便起见，记录或类类型可以使用一个专有的符号表，对它们的各个字段的类型和相对地址进行编码。</p>
+<div class="math-display">\[
+\begin{align}
+&amp;T\to\textbf{record}&#39;\{&#39;\{Env.push(top);top=\textbf{new }Env();\\
+&amp;\qquad\qquad\qquad\quad Stack.push(offset);offset=0;\}\\
+&amp;\qquad\ D&#39;\}&#39;\{T.type=record(top);T.width=offset;\\
+&amp;\qquad\ \ top=Env.top();offset=Stack.pop();\}
+\end{align}
+\]</div>
+<h3 id="6-3-7练习">6.3.7练习</h3>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>确定下列声明序列中各个标识符的类型和相对地址。</p>
+<pre><code>float x;
+record { float x; float y; } p;
+record { int tag; float x; float y; } q;
+</code></pre>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>将6.3.6中对字段名的处理方法扩展到类和单继承的类层次结构</p>
+<ol>
+<li>
+<p>给出类<span class="math-inline">\(Env\)</span>的一个实现。该实现支持符号表链，使得子类可以重定义一个字段名，也可  以直接引用某个超类中的字段名。</p>
+<pre><code class="language-java">public class Symbol {
+    public Type type;
+    public int offset;
+    public Symbol(Type type, int offset) {
+        this.type = type;
+        this.offset = offset;
+    }
+}
+public class Env {
+    private HashMap&lt;String, Symbol&gt; table;
+    protected Env prev;
+    public Env(Env superEnv) {
+        this.table = new HashMap&lt;&gt;();
+        this.prev = superEnv;
+    }
+    public void put(String name, Symbol sym) {
+        table.put(name, sym);
+    }
+    public Symbol get(String name) {
+        for (Env e = this; e != null; e = e.prev) {
+            Symbol found = e.table.get(name);
+            if (found != null) {
+                return found;
+            }
+        }
+        return null;
+    }
+    public Env getSuperEnv() {
+        return prev;
+    }
+}
+</code></pre>
+</li>
+<li>
+<p>给出一个翻译方案，该方案能够为类中的字段分配连续的数据区域，这些字段中包含继  承而来的域。继承而来的字段必须保持在对超类进行存储分配时获得的相对地址。</p>
+<div class="math-display">\[
+\begin{aligned} T &amp;\to \textbf{class } \textbf{id} \; \textbf{&#39;\{&#39;} \\ &amp;\qquad \{ \; \text{Env.push}(top); \;\; top = \textbf{new } \text{Env}(\textbf{null}); \\ &amp;\qquad \;\; \text{Stack.push}(offset); \;\; offset = 0; \; \} \\ &amp;\qquad D \; \textbf{&#39;\}&#39;} \\ &amp;\qquad \{ \; T.type = \text{class}(top, offset); \;\; T.width = offset; \\ &amp;\qquad \;\; top = \text{Env.pop}(); \;\; offset = \text{Stack.pop}(); \\ &amp;\qquad \;\; top.\text{put}(\textbf{id}.\text{lexeme}, \textbf{new } \text{Symbol}(T.type, 0)); \; \} \\ \\ T &amp;\to \textbf{class } \textbf{id} \; \textbf{extends } \textbf{id}_1 \; \textbf{&#39;\{&#39;} \\ &amp;\qquad \{ \; s = top.\text{get}(\textbf{id}_1.\text{lexeme});\\ &amp;\qquad \;\; \text{Env.push}(top); \;\; top = \textbf{new } \text{Env}(s.type.env); \\ &amp;\qquad \;\; \text{Stack.push}(offset); \;\; offset = s.type.width; \; \} \\ &amp;\qquad D \; \textbf{&#39;\}&#39;} \\ &amp;\qquad \{ \; T.type = \text{class}(top, offset); \;\; T.width = offset; \\ &amp;\qquad \;\; top = \text{Env.pop}(); \;\; offset = \text{Stack.pop}(); \\ &amp;\qquad \;\; top.\text{put}(\textbf{id}.\text{lexeme}, \textbf{new } \text{Symbol}(T.type, 0)); \; \} \\ \\ T &amp;\to \textbf{id} \\ &amp;\qquad \{ \; s = top.\text{get}(\textbf{id}.\text{lexeme}); \\ &amp;\qquad \;\; T.type = s.type; \;\; T.width = s.type.width; \; \} \end{aligned}
+\]</div>
+</li>
+</ol>
+</div>
+</div>
+<h2 id="6-4表达式的翻译">6.4表达式的翻译</h2>
+<h3 id="6-4-1表达式中的运算">6.4.1表达式中的运算</h3>
+<p>考虑一个赋值语句，用SDD为其生成三地址码。属性<code>S.code</code>和<code>E.code</code>分别表示语句和表达式的三地址码，属性<code>E.addr</code>存放E的值的地址。</p>
+<div class="math-display">\[
+\begin{array}{llllll}
+S &amp;\rightarrow{} &amp; \textbf{id} = E\ ; &amp; \{ &amp; S.code = &amp;E.code\ ||\\
+&amp;    &amp;                    &amp;    &amp;          &amp;gen(top.get(\textbf{id}.lexeme)\ &#39;=&#39;\ E.addr);\ \ \}\\
+E &amp;\rightarrow{} &amp; E_{1} + E_{2}      &amp; \{ &amp; E.addr = &amp;\textbf{new}\,Temp();\\
+&amp;    &amp;                    &amp;    &amp; E.code = &amp;E_{1}.code\ ||\ E_{2}.code\ ||\\
+&amp;    &amp;                    &amp;    &amp;          &amp;gen(E.addr\ &#39;=&#39;\ E_{1}.addr\ &#39;+&#39;\ E_{2}.addr);\ \ \}\\
+&amp;|{} &amp; -\,E_{1}           &amp; \{ &amp; E.addr = &amp;\textbf{new}\,Temp();\\
+&amp;    &amp;                    &amp;    &amp; E.code = &amp;E_{1}.code\ ||\\
+&amp;    &amp;                    &amp;    &amp;          &amp;gen(E.addr\ &#39;=&#39;\ &#39;\textbf{minus}&#39;\ E_{1}.addr);\ \ \}\\
+&amp;|{} &amp; (\,E_{1}\,)        &amp; \{ &amp; E.addr = &amp;E_{1}.addr;\\
+&amp;    &amp;                    &amp;    &amp; E.code = &amp;E_{1}.code\ \ \}\\
+&amp;|{} &amp; \textbf{id}        &amp; \{ &amp; E.addr = &amp;top.get(\textbf{id}.lexeme);\\
+&amp;    &amp;                    &amp;    &amp; E.code = &amp;&#39;&#39;\ \ \}
+\end{array}
+\]</div>
+<p>可以将<code>new Temp()</code>理解为产生一个完全不同的临时变量，对应三地址码中的一个临时变量。而<code>gen()</code>可以理解为产生一个三地址码。</p>
+<p>因此根据上面这个SDD，可以将表达式<code>a = b + -c</code>表示为三地址码序列</p>
+<div class="math-display">\[
+\begin{align}
+t_1&amp;=-c\\
+t_2&amp;=b+t_1\\
+a&amp;=t_2
+\end{align}
+\]</div>
+<p>也可以从归约时执行这些动作来更准确地理解这个过程：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Behavior</th>
+<th>Reduction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">\(E_5.addr=top.get(c);\\E_5.code=&#39;&#39;\)</span></td>
+<td><span class="math-inline">\(E_5\to\textbf{id}\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(E_4.addr=\textbf{new }Temp();\\E_4.code=E_5.code\|gen(E_4.addr&#39;=&#39;&#39;-&#39;E_5.addr);\)</span></td>
+<td><span class="math-inline">\(E_4\to-E_5\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(E_3.addr=top.get(b);\\E_3.code=&#39;&#39;\)</span></td>
+<td><span class="math-inline">\(E_3\to\textbf{id}\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(E_2.addr=\textbf{new }Temp();\\E_2.code=E_3.code\|E_4.code\|gen(E_2.addr&#39;=&#39;E_3.addr&#39;+&#39;E_4.addr);\)</span></td>
+<td><span class="math-inline">\(E_2\to E_3+E_4\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(S.code=E_2.code\|gen(top.get(a)&#39;=&#39;E_2.addr);\)</span></td>
+<td><span class="math-inline">\(S\to\textbf{id}=E_2\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="6-4-2增量翻译">6.4.2增量翻译</h3>
+<p>本节旨在说明对<code>gen</code>的调用可以直接作用到指令流上，从而不需要再构造<span class="math-inline">\(E.code\)</span>。</p>
+<h3 id="6-4-3数组元素的寻址">6.4.3数组元素的寻址</h3>
+<p>将数组元素存储在一块连续的空间里就可以快速地访问它们。假设数组元素的宽度为<code>w</code>，那么数组的第<code>i</code>个元素的开始地址为<span class="math-inline">\(base+i∗w\)</span>，<code>base</code>是数组的内存开始的相对地址，也就是<code>array[0]</code>的相对地址。对于二维数组，假设一行的宽度是<span class="math-inline">\(w_1\)</span>，同一行中每个元素的宽度是<span class="math-inline">\(w_2\)</span>，那么<span class="math-inline">\(array[i_1][i_2]\)</span>的相对地址的计算公式为</p>
+<div class="math-display">\[
+base+i_1\times w_1+i_2\times w_2
+\]</div>
+<p>对<code>k</code>维数组，根据<span class="math-inline">\(w_1\)</span>和<span class="math-inline">\(w_2\)</span>的推广，可以得到</p>
+<div class="math-display">\[
+base+i_1\times w_1+i_2\times w_2+\dots+i_k\times w_k
+\]</div>
+<p>如果数组第<code>j</code>维上有<span class="math-inline">\(n_j\)</span>个元素，该数组的每个元素的宽度<span class="math-inline">\(w=w_k\)</span>，在二维数组中（即<span class="math-inline">\(k=2,w=w_2\)</span>）<span class="math-inline">\(array[i_1][i_2]\)</span>的相对地址为</p>
+<div class="math-display">\[
+base+(i_1\times n_2+i_2)\times w
+\]</div>
+<p>推广到<code>k</code>维数组，可以得到</p>
+<div class="math-display">\[
+base+((\dots((i_1\times n_2+i_2)\times n_3+i_3)\dots)\times n_k+i_k)\times w
+\]</div>
+<h3 id="6-4-4数组引用的翻译">6.4.4数组引用的翻译</h3>
+<p>为数组引用生成代码时要解决的首要问题是将地址计算公式与引用文法关联起来，首先文法可以由</p>
+<div class="math-display">\[
+L\to L[E]|\textbf{id}[E]
+\]</div>
+<p>给出。</p>
+<div class="math-display">\[
+\begin{array}{lllll}
+S &amp;\rightarrow{} &amp;\textbf{id}\,=\,E\ ; &amp; \{ &amp; gen(top.get(\textbf{id}.lexeme)\,’=’\,E.addr);\ \ \}\\
+&amp;|{} &amp;L\,=\,E\ ;           &amp;    &amp; gen(L.array.base\,’[’\,L.addr\,’]’\,’=’\,E.addr);\ \ \}\\
+E &amp;\rightarrow{} &amp;E_{1}\,+\,E_{2}      &amp; \{ &amp; E.addr\,=\,\textbf{new}\ Temp();\\
+&amp;    &amp;                     &amp;    &amp; gen(E.addr\,’=’\,E_{1}.addr\,’+’\,E_{2}.addr);\ \ \}\\
+&amp;|{} &amp;\textbf{id}          &amp; \{ &amp; E.addr\,=\,top.get(\textbf{id}.lexeme);\ \ \}\\
+&amp;|{} &amp;L                    &amp; \{ &amp; E.addr\,=\,\textbf{new}\ Temp();\\
+&amp;    &amp;                     &amp;    &amp; gen(E.addr\,’=’\,L.array.base\,’[’\,L.addr\,’]’);\ \ \}\\
+L &amp;\rightarrow{} &amp;\textbf{id}\,[\,E\,] &amp; \{ &amp; L.array\,=\,top.get(\textbf{id}.lexeme);\\
+&amp;    &amp;                     &amp;    &amp; L.type\,=\,L.array.type.elem;\\
+&amp;    &amp;                     &amp;    &amp; L.addr\,=\,\textbf{new}\ Temp();\\
+&amp;    &amp;                     &amp;    &amp; gen(E.addr\,’=’\,E.addr\,’*’\,L.type.width);\ \ \}\\
+&amp;|{} &amp;L_{1}\,[\,E\,]       &amp; \{ &amp; L.array\,=\,L_{1}.array\\
+&amp;    &amp;                     &amp;    &amp; L.type\,=\,L_{1}.type.elem\\
+&amp;    &amp;                     &amp;    &amp; t\,=\,\textbf{new}\ Temp();\\
+&amp;    &amp;                     &amp;    &amp; L.addr\,=\,\textbf{new}\ Temp();\\
+&amp;    &amp;                     &amp;    &amp; gen(t\,’=’\,E.addr\,’*’\,L.type.width);\\
+&amp;    &amp;                     &amp;    &amp; gen(L.addr\,’=’\,L_{1}.addr\,’+’\,t);\ \ \}
+\end{array}
+\]</div>
+<p>非终结符<code>L</code>有三个综合属性</p>
+<ol>
+<li><code>L.addr</code>表示一个临时变量，被用于累加计算地址的<span class="math-inline">\(i_j\times w_j\)</span>项，计算数组的偏移量</li>
+<li><code>L.array</code>指向数组名称对应的符号表指针，<code>L.array.base</code>是分析完所有下标后，数组的起始地址</li>
+<li><code>L.type</code>是<code>L</code>生成的子数组类型，其宽度为<code>t.width</code>，数组的元素类型由<code>t.elem</code>给出</li>
+</ol>
+<p>如果<code>a</code>表示一个<span class="math-inline">\(2\times3\)</span>的整数数组，<code>c</code>、<code>i</code>、<code>j</code>都是整数，那么<code>a</code>的类型是<span class="math-inline">\(array(2, array(3, integer))\)</span>。假设整数宽度为 4，那么<code>a</code>的宽度为24。<code>a[i]</code>的类型为<span class="math-inline">\(array(3, integer)\)</span>，宽度<span class="math-inline">\(w_{1}\)</span>为12。</p>
+<p>表达式<span class="math-inline">\(c+a[i][j]\)</span>的三地址码可以表示为：</p>
+<div class="math-display">\[
+\begin{aligned}
+t_{1} &amp;= i*12\\
+t_{2} &amp;= j*4\\
+t_{3} &amp;= t_{1}+t_{2}\\
+t_{4} &amp;= a\,[\,t_{3}\,]\\
+t_{5} &amp;= c + t_{4}
+\end{aligned}
+\]</div>
+<p><img src="./pictures/image-20261130183204390.png" alt="image-20261130183204390" /></p>
+<h3 id="6-4-5练习">6.4.5练习</h3>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>向图6.4.1中的翻译方案中加入对应于下列产生式的规则：</p>
+<div class="math-display">\[
+\begin{align}
+&amp;E\to E_1\times E_2\\
+&amp;E\to+E_1
+\end{align}
+\]</div>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>使用增量式翻译方案重复上一个练习。</p>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>使用6.4.4所示的翻译方案来翻译下列赋值语句：</p>
+<ol>
+<li><span class="math-inline">\(x=a[i]+b[j]\)</span></li>
+<li><span class="math-inline">\(x=a[i][j]+b[i][j]\)</span></li>
+<li><span class="math-inline">\(x=a[b[i][j]][c[k]]\)</span></li>
+</ol>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>修改6.4.4中的翻译方案，使之适合Fortran风格的数组引用，也就是说，<span class="math-inline">\(n\)</span>维数组的引用为<span class="math-inline">\(\textbf{id}[E_1,E_2,\dots,E_n]\)</span>。</p>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>一个按行存放的整数数组<span class="math-inline">\(A[i,j]\)</span>的下标<span class="math-inline">\(i\)</span>的范围为<span class="math-inline">\(1\sim10\)</span>，下标<span class="math-inline">\(j\)</span>的范围为<span class="math-inline">\(1\sim 20\)</span>。每个整数占<span class="math-inline">\(4\)</span>个字节。假设数组<span class="math-inline">\(A\)</span>从<span class="math-inline">\(0\)</span>字节开始存放，请给出下列元素的位置：</p>
+<ol>
+<li><span class="math-inline">\(A[4,5]\)</span></li>
+<li><span class="math-inline">\(A[10,8]\)</span></li>
+<li><span class="math-inline">\(A[3,17]\)</span></li>
+</ol>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>假定<span class="math-inline">\(A\)</span>按列存放，重复上一个问题。</p>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>一个按行存放的实数型数组<span class="math-inline">\(A[i,j,k]\)</span>的下标<span class="math-inline">\(i\)</span>的范围为<span class="math-inline">\(1\sim4\)</span>，下标<span class="math-inline">\(j\)</span>的范围为<span class="math-inline">\(0\sim 4\)</span>，下标<span class="math-inline">\(k\)</span>的范围为<span class="math-inline">\(5\sim 10\)</span>。每个实数占<span class="math-inline">\(8\)</span>个字节。假设数组<span class="math-inline">\(A\)</span>从<span class="math-inline">\(0\)</span>字节开始存放，请给出下列元素的位置：</p>
+<ol>
+<li><span class="math-inline">\(A[3,4,5]\)</span></li>
+<li><span class="math-inline">\(A[1,2,7]\)</span></li>
+<li><span class="math-inline">\(A[4,3,9]\)</span></li>
+</ol>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>假定<span class="math-inline">\(A\)</span>按列存放，重复上一个问题。</p>
+</div>
+</div>
+<h2 id="6-5类型检查">6.5类型检查</h2>
+<p>为了进行类型检查，编译器需要给源程序的每个组成部分赋予一个类型表达式，编译器确定这些类型表达式是否满足一组逻辑规则，这些规则称为源语言的<strong>类型系统（type system）</strong>。</p>
+<p>如果目标代码在保存元素值的同时保存了类型信息，那么任何检查都可以动态地进行。一个<strong>健全（sound）</strong>的类型系统可以消除对动态类型错误检查的需要，因为它可以静态地确定这些错误不会在目标程序运行时发生。如果编译器可以保证它接受的程序在运行时不会发生类型错误，那么该语言的实现被称为<strong>强类型的</strong>。</p>
+<h3 id="6-5-1类型检查规则">6.5.1类型检查规则</h3>
+<p><strong>类型综合（type synthesis）</strong>根据子表达式的类型构造该表达式的类型。它要求名字先声明再使用。表达式<span class="math-inline">\(E_1+E_2\)</span>的类型是根据<span class="math-inline">\(E_1\)</span>和<span class="math-inline">\(E_2\)</span>定义的。还有一个经典例子：如果<span class="math-inline">\(f\)</span>的类型是<span class="math-inline">\(s\to t\)</span>且<span class="math-inline">\(x\)</span>的类型是<span class="math-inline">\(s\)</span>，那么<span class="math-inline">\(f(x)\)</span>的类型是<span class="math-inline">\(t\)</span>。</p>
+<p><strong>类型推导（type inference）</strong>根据一个语言结构的使用方式来确定该结构的类型，比如说<code>null(x)</code>检测一个列表是否为空，<code>x</code>必须是列表类型，但内部元素类型是未知的。</p>
+<p>同样地，对于语句我们也可以由类似的检查，比如条件语句<span class="math-inline">\(\textbf{if}\,(E)\,S\)</span>，可以看作接收<span class="math-inline">\(E\)</span>为布尔类型，而语句结果为<span class="math-inline">\(void\)</span>类型。</p>
+<h3 id="6-5-2类型转换">6.5.2类型转换</h3>
+<p>考虑类似于<span class="math-inline">\(x+i\)</span>的表达式，如果<span class="math-inline">\(x\)</span>是浮点类型且<span class="math-inline">\(i\)</span>是整型，它们需要不同的指令来完成运算。编译器需要把<span class="math-inline">\(+\)</span>的某个运算分量进行转换，以保证进行运算时，两个运算分量具有相同的类型。</p>
+<p>大概可以用近似实现</p>
+<pre><code class="language-c">if (E1.type == integer &amp;&amp; E2.type == integer) E.type = integer;
+else if (E1.type == float &amp;&amp; E2.type == integer) E.type = float;
+...
+</code></pre>
+<p>但是类型的增多将需要处理的工作量也急剧增长。因此，在处理大量类型时，精心组织用于类型转换的语义动作就变得十分重要。</p>
+<p>不过不同语言的类型转换规则是不同的，Java的转换规则分为<strong>拓宽（widening）</strong>和<strong>窄化（narrowing）</strong>，前者可以保持原有信息，而后者则可能丢失信息。</p>
+<p><img src="./pictures/image-20261201090749532.png" alt="image-20261201090749532" /></p>
+<p>如果类型转换由编译器完成，那么称作<strong>隐式类型转换</strong>，或者<strong>自动类型转换（conversion）</strong>，有些语言中只允许拓宽进行隐式转换。如果由程序员写出代码完成的类型转换称为显示类型转换，或者说<strong>强制类型转换（cast）</strong>。</p>
+<p>检查<span class="math-inline">\(E\to E_1+E_2\)</span>的语义动作可以使用两个函数</p>
+<ul>
+<li><code>max(t1, t2)</code>接受两个类型参数，并返回扩展层次结构中的较大者。如果两个类型不在这个层次结构中，返回错误。</li>
+<li>如果需要类型<span class="math-inline">\(t\)</span>的地址<span class="math-inline">\(a\)</span>中的内容转换成<span class="math-inline">\(w\)</span>类型的值，则函数<code>widen(a, t, w)</code>将生成转换代码。如果<span class="math-inline">\(t\)</span>和<span class="math-inline">\(w\)</span>相同，则返回<span class="math-inline">\(a\)</span>本身；否则生成一条指令来进行转换，并返回临时结果对象。</li>
+</ul>
+<p>现在我们可以很轻松地处理加法</p>
+<div class="math-display">\[
+\begin{array}{llll}
+E &amp;\rightarrow{} E_{1} + E_{2} &amp; \{ &amp; E.type = max(E_{1}.type, E_{2}.type);\\
+&amp;                  &amp;    &amp; a_{1} = widen(E_{1}.addr, E_{1}.type, E.type);\\
+&amp;                  &amp;    &amp; a_{2} = widen(E_{2}.addr, E_{2}.type, E.type);\\
+&amp;                  &amp;    &amp; E.addr = \textbf{new}\ Temp();\\
+&amp;                  &amp;    &amp; gen(E.addr\,’=’\,a_{1}\,’+’\,a_{2});\ \ \}
+\end{array}
+\]</div>
+<h3 id="6-5-3函数和运算符的重载">6.5.3函数和运算符的重载</h3>
+<p>在本节中，我们仅考虑那些只需要查看函数参数就能解决的函数重载。</p>
+<p>具体来说，如果传参类型能对应上一种函数参数类型组合，那么函数类型就是这个组合对应的类型。</p>
+<p>仅仅通过查看一个函数的参数类型不一定能够解决重载问题。在Ada中，一个子表达式会有一组可能的类型，而不是只有一个确定的类型。</p>
+<h3 id="6-5-4类型推导和多态函数">6.5.4类型推导和多态函数</h3>
+<p>当语言允许省略类型标注时，编译器在遍历AST遇到未知类型的变量或参数，会先给它分配一个类型变量，通常记作<span class="math-inline">\(\alpha, \beta, \gamma\)</span>，充当待求解的占位符。</p>
+<p>它的类型不再是某个死板的单一类型，而是一个带全称量词的类型模式，例如：</p>
+<div class="math-display">\[
+\text{length} : \forall \alpha.\; \text{list}(\alpha) \to \text{int}
+\]</div>
+<p>如果程序里先后调用了<code>length(int_list)</code>和<code>length(str_list)</code>，编译器在每个调用点，都必须把泛型签名里的<span class="math-inline">\(\alpha\)</span>替换成一个全新的独立类型变量（第一次调用生成<span class="math-inline">\(\alpha_1\)</span>，第二次生成<span class="math-inline">\(\alpha_2\)</span>）。</p>
+<h3 id="6-5-5一个合一算法">6.5.5一个合一算法</h3>
+<p>当表达式里充满了一堆未知数<span class="math-inline">\(\alpha, \beta,\dots\)</span>时，编译器如何把它们解出来，靠的就是<strong>合一（Unification）</strong>。</p>
+<p>合一的本质就是对齐两棵类型表达式树：给定两个包含类型变量的表达式<span class="math-inline">\(T_1\)</span>和<span class="math-inline">\(T_2\)</span>，寻找一套<strong>变量替换规则（Substitution）</strong>，使得替换后<span class="math-inline">\(T_1\)</span>和<span class="math-inline">\(T_2\)</span>在结构上完全相同；如果无论如何都对不齐，就报类型错误。</p>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<div class="math-display">\[
+\begin{align}
+Unify(list(\alpha),list(\text{int}))&amp;\Rightarrow\alpha\mapsto\text{int}\\
+Unify(\alpha\to\beta,\text{int}\to\text{bool})&amp;\Rightarrow\alpha\mapsto\text{int},\beta\mapsto\text{bool}\\
+Unify(last(\alpha),\text{int})&amp;\Rightarrow\text{Type conflict}
+\end{align}
+\]</div>
+</div>
+</div>
+<p>算法的底层实现是并查集，<span class="math-inline">\(Unify\)</span>是一次合并过程。</p>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<pre><code class="language-c">fun length(x) {
+    if (null(x)) return 0;
+    else return 1 + length(tail(x));
+}
+</code></pre>
+<p>已知内置库函数的泛型签名：</p>
+<div class="math-display">\[
+\begin{align}
+null:\forall\gamma&amp;,list(\gamma)\to\text{bool}\\
+tail:\forall\delta&amp;,list(\delta)\to\text{list}(\delta)
+\end{align}
+\]</div>
+<p>先假设<span class="math-inline">\(length:\alpha\to\beta\)</span>。</p>
+<p>实例化<span class="math-inline">\(null(x)\)</span>得到<span class="math-inline">\(list(\gamma_1)\to\text{bool}\)</span>。执行<span class="math-inline">\(Unify(\alpha,list(\gamma_1))\Rightarrow\alpha=\text{list}(\gamma_1)\)</span>。</p>
+<p>分析<code>return 0</code>，执行<span class="math-inline">\(Unify(\beta,\text{int})\Rightarrow\beta=\text{int}\)</span>。</p>
+<p>实例化<span class="math-inline">\(tail(x)\)</span>得到<span class="math-inline">\(list(\delta_1)\to list(\delta_1)\)</span>，执行<span class="math-inline">\(Unify(\alpha,list(\delta_1))\Rightarrow\delta_1=\gamma_1\)</span>。</p>
+<p>递归调用<span class="math-inline">\(length(tail(x))\)</span>，传入<span class="math-inline">\(list(\gamma_1)\)</span>，与目前推导出的形参类型<span class="math-inline">\(\alpha=list(\gamma_1)\)</span>完美匹配，返回<span class="math-inline">\(\beta=\text{int}\)</span>。</p>
+<p>整数<span class="math-inline">\(1\)</span>加<code>int</code>结果仍为<code>int</code>，与返回类型<span class="math-inline">\(\beta\)</span>再次匹配。</p>
+<p>整个函数体扫描完毕，没有触发任何冲突，且<span class="math-inline">\(\gamma_1\)</span>没有被绑定死为某个具体类型。编译器自动给<span class="math-inline">\(\gamma_1\)</span>加上全称量词，对外公布推导结果：</p>
+<div class="math-display">\[
+\text{length} : \forall \gamma_1.\; \text{list}(\gamma_1) \to \text{int}
+\]</div>
+</div>
+</div>
+<h3 id="6-5-6练习">6.5.6练习</h3>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>假定<span class="math-inline">\(widen\)</span>可以处理<span class="math-inline">\(\text{double, float, long, int, short, byte, char}\)</span>，翻译下列表达式。假定<span class="math-inline">\(c\)</span>和<span class="math-inline">\(d\)</span>是字符型，<span class="math-inline">\(s\)</span>和<span class="math-inline">\(t\)</span>是短整型，<span class="math-inline">\(i\)</span>和<span class="math-inline">\(j\)</span>为整型，<span class="math-inline">\(x\)</span>是浮点型。</p>
+<ol>
+<li><span class="math-inline">\(x=s+c\)</span></li>
+<li><span class="math-inline">\(i=s+c\)</span></li>
+<li><span class="math-inline">\(x=(s+c)*(t+d)\)</span></li>
+</ol>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>像Ada中那样，我们假设每个表达式必须具有唯一的类型，但是我们根据一个子表达式本身只能推导出一个可能类型的集合。也就是说，将函数<span class="math-inline">\(E_1\)</span>应用于参数<span class="math-inline">\(E_2\)</span>，<span class="math-inline">\(E\to E_1(E_2)\)</span>有如下规则：</p>
+<div class="math-display">\[
+E.type=\{t|\text{对}E_2.type\text{中的某个}s,s\to t\text{在}E_1.type\text{中}\}
+\]</div>
+<p>描述一个可以确定每个子表达式的唯一类型的语法制导定义（SDD）。它首先使用属性<span class="math-inline">\(type\)</span>，按照自底向上的方式综合得到一个可能类型的集合。在确定了整个表达式的唯一类型之后，自顶向下地确定属性<span class="math-inline">\(unique\)</span>的值，这个属性表示各个子表达式的类型。</p>
+</div>
+</div>
+<h2 id="6-6控制流">6.6控制流</h2>
+<p>布尔表达式通常被用来：</p>
+<ul>
+<li><strong>改变控制流</strong></li>
+<li><strong>计算逻辑值</strong></li>
+</ul>
+<h3 id="6-6-1布尔表达式">6.6.1布尔表达式</h3>
+<p>布尔表达式由作用于布尔变量或关系表达式的布尔运算符构成，文法通常如：</p>
+<div class="math-display">\[
+\begin{array}{lll}
+B &amp; \rightarrow{} &amp; B\ ||\ B \\
+&amp; |{} &amp; B\ \&amp;\&amp;\ B \\
+&amp; |{} &amp; !B \\
+&amp; |{} &amp; (\,B\,) \\
+&amp; |{} &amp; E\ \textbf{comp}\ E \\
+&amp; |{} &amp; \textbf{true}\\
+&amp; |{} &amp; \textbf{false}
+\end{array}
+\]</div>
+<blockquote>
+<p><span class="math-inline">\(\textbf{comp}\)</span>是比较运算符。</p>
+</blockquote>
+<p>程序设计语言的语义决定了是否需要对一个布尔表达式进行完整求值，如果允许部分求值足以确定整个表达式的值时不再执行完全求值，这被称为短路运算。</p>
+<h3 id="6-6-2短路代码">6.6.2短路代码</h3>
+<p>在<span class="math-inline">\(\&amp;\&amp;\)</span>和<span class="math-inline">\(||\)</span>的判定中执行短路原则。</p>
+<h3 id="6-6-3控制流语句">6.6.3控制流语句</h3>
+<p>常见的控制流语句如下</p>
+<div class="math-display">\[
+\begin{array}{lll}
+S &amp;\rightarrow{} &amp; \textbf{if}\ (\,B\,)\ S_{1}\\
+&amp;|{} &amp; \textbf{if}\ (\,B\,)\ S_{1}\ \textbf{else}\ S_{2}\\
+&amp;|{} &amp; \textbf{while}\ (\,B\,)\ S_{1}\\
+&amp;|{} &amp; S_{1}\ S_{2}
+\end{array}
+\]</div>
+<p><img src="./pictures/image-20261201192209422.png" alt="image-20261201192209422" /></p>
+<p>以这种结构实现控制流语句的SDD</p>
+<div class="math-display">\[
+\begin{array}{llll}
+P &amp;\rightarrow{} S                                                 &amp; S.next     &amp;= newlabel()\\
+&amp;                                                      &amp; P.code     &amp;= S.code\ ||\ label(S.next)\\
+S &amp;\rightarrow{} \textbf{assign}                                   &amp; S.code     &amp;= \textbf{assign}.code\\
+S &amp;\rightarrow{} \textbf{if}\ (\,B\,)\ S_{1}                       &amp; B.true     &amp;= newlabel()\\
+&amp;                                                      &amp; B.false    &amp;= S_{1}.next = S.next\\
+&amp;                                                      &amp; S.code     &amp;= B.code\ ||\ label(B.true)\ ||\ S_{1}.code\\
+S &amp;\rightarrow{} \textbf{if}\ (\,B\,)\ S_{1}\ \textbf{else}\ S_{2} &amp; B.true     &amp;= newlabel()\\
+&amp;                                                      &amp; B.false    &amp;= newlabel()\\
+&amp;                                                      &amp; S_{1}.next &amp;= S_{2}.next = S.next\\
+&amp;                                                      &amp; S.code     &amp;= B.code\\
+&amp;                                                      &amp;            &amp;||\ label(B.true)\ ||\ S_{1}.code\\
+&amp;                                                      &amp;            &amp;||\ gen(‘goto’\ S.next)\\
+&amp;                                                      &amp;            &amp;||\ label(B.false)\ ||\ S_{2}.code\\
+S &amp;\rightarrow{} \textbf{while}\ (\,B\,)\ S_{1}                    &amp; begin      &amp;= newlabel()\\
+&amp;                                                      &amp; B.true     &amp;= newlabel()\\
+&amp;                                                      &amp; B.false    &amp;= S.next\\
+&amp;                                                      &amp; S_{1}.next &amp;= begin\\
+&amp;                                                      &amp; S.code     &amp;= label(begin)\ ||\ B.code\\
+&amp;                                                      &amp;            &amp;||\ label(B.true)\ ||\ S_{1}.code\\
+&amp;                                                      &amp;            &amp;||\ gen(‘goto’\ begin)\\
+S &amp;\rightarrow{} S_{1}\ S_{2}                                      &amp; S_{1}.next &amp;= newlabel()\\
+&amp;                                                      &amp; S_{2}.next &amp;= S.next\\
+&amp;                                                      &amp; S.code     &amp;= S_{1}.code\ ||\ label(S_{1}.next)\ ||\ S_{2}.code
+\end{array}
+\]</div>
+<h3 id="6-6-4布尔表达式的控制流翻译">6.6.4布尔表达式的控制流翻译</h3>
+<p>我们需要针对布尔表达式生成相应的SDD，将其翻译为三地址码，</p>
+<div class="math-display">\[
+\begin{array}{llll}
+B &amp;\rightarrow{} B_{1}\ ||\ B_{2}          &amp; B_{1}.true  &amp;= B.true\\
+&amp;                              &amp; B_{1}.false &amp;= newlabel()\\
+&amp;                              &amp; B_{2}.true  &amp;= B.true\\
+&amp;                              &amp; B_{2}.false &amp;= B_{1}.false\\
+&amp;                              &amp; B.code      &amp;= B_{1}.code\ ||\ label(B_{1}.false)\ ||\ B_{2}.code\\
+B &amp;\rightarrow{} B_{1}\ \&amp;\&amp;\ B_{2}        &amp; B_{1}.true  &amp;= newlabel()\\
+&amp;                              &amp; B_{1}.false &amp;= B.false\\
+&amp;                              &amp; B_{2}.true  &amp;= B.true\\
+&amp;                              &amp; B_{2}.false &amp;= B.false\\
+&amp;                              &amp; B.code      &amp;= B_{1}.code\ ||\ label(B_{1}.true)\ ||\ B_{2}.code\\
+B &amp;\rightarrow{} !\,B_{1}                  &amp; B_{1}.true  &amp;= B.false\\
+&amp;                              &amp; B_{1}.false &amp;= B.true\\
+&amp;                              &amp; B.code      &amp;= B_{1}.code\\
+B &amp;\rightarrow{} E_{1} \textbf{comp} E_{2} &amp; B.code      &amp;= E_{1}.code\ ||\ E_{2}.code\\
+&amp;                              &amp;             &amp;||\ gen(‘if’\ E_{1}.addr\ \textbf{comp}.op\ E_{2}.addr\ ‘goto’\ B.true)\\
+&amp;                              &amp;             &amp;||\ gen(‘goto’\ B.false)\\
+B &amp;\rightarrow{} \textbf{true}             &amp; B.code      &amp;= gen(‘goto’\ B.true)\\
+B &amp;\rightarrow{} \textbf{false}            &amp; B.code      &amp;= gen(‘goto’\ B.false)
+\end{array}
+\]</div>
+<p>B 的其余产生式按照下面的方法翻译：</p>
+<ul>
+<li>假定B形如<span class="math-inline">\(B_1\| B_2\)</span>，如果<span class="math-inline">\(B_1\)</span>为真，那么<span class="math-inline">\(B\)</span>本身为真，因此<span class="math-inline">\(B_1.true\)</span>和<span class="math-inline">\(B.true\)</span>相同；如果<span class="math-inline">\(B_1\)</span>为假，那么就要对<span class="math-inline">\(B_2\)</span>求值，因此将<span class="math-inline">\(B_1.false\)</span>设置为<span class="math-inline">\(B_2\)</span>的代码标号。此时<span class="math-inline">\(B_2\)</span>的出口等于<span class="math-inline">\(B\)</span>的出口</li>
+<li><span class="math-inline">\(B_{1}\ \&amp;\&amp;\ B_{2}\)</span>类似于上一项</li>
+<li>不需要为<span class="math-inline">\(B\to!B_1\)</span>产生新代码，只需要将<span class="math-inline">\(B\)</span>的真假出口对换</li>
+<li>将常量<strong>true</strong>和<strong>false</strong>分别翻译为<span class="math-inline">\(B.true\)</span>和<span class="math-inline">\(B.false\)</span>的跳转指令</li>
+</ul>
+<p>考虑以下语句<code>if (x&lt;100 || x&gt;200 &amp;&amp; x != y) x=0;</code>，可以生成得到如下代码</p>
+<div class="math-display">\[
+\begin{aligned}
+&amp; if\ x\ &lt;\ 100\ \texttt{goto}\ L_{2}\\
+&amp; \textbf{goto}\ L_{3}\\
+L_{3}:\quad &amp; if\ x\ &gt;\ 200\ \texttt{goto}\ L_{4}\\
+&amp; \textbf{goto}\ L_{1}\\
+L_{4}:\quad &amp; if\ x\ !=\ y\ \texttt{goto}\ L_{2}\\
+&amp; \textbf{goto}\ L_{1}\\
+L_{2}:\quad &amp; x\ =\ 0\\
+L_{1}:\quad &amp;
+\end{aligned}
+\]</div>
+<h3 id="6-6-5避免生成冗余的goto指令">6.6.5避免生成冗余的goto指令</h3>
+<p>上一节展示了用<code>ifFalse</code>之后，指令自然流向下一个指令，从而减少了一个跳转指令。</p>
+<p>通常代码表达式紧跟在布尔表达式之后，通过使用一个特殊标志<code>fallthrough</code>，修改前面介绍的SDD，就可以使控制流从<span class="math-inline">\(B\)</span>直接流向<span class="math-inline">\(S\)</span>，而不需要跳转。比如将<span class="math-inline">\(S\to\textbf{if}(B)S_1\)</span>语义规则修改：</p>
+<div class="math-display">\[
+\begin{aligned}
+B.true &amp;= \texttt{fallthrough}\\
+B.false &amp;= S_{1}.next\ =\ S.next\\
+S.code &amp;= B.code\ ||\ S_{1}.code
+\end{aligned}
+\]</div>
+<p>现在尝试修改布尔表达式的语义规则，使其尽可能允许控制流直落。在<span class="math-inline">\(B.true\)</span>和<span class="math-inline">\(B.false\)</span>都是显示的标号时，也就是说都不是<code>fallthrough</code>时，<span class="math-inline">\(B\to E_1\textbf{comp}E_2\)</span>将产生新的语义规则。如果<span class="math-inline">\(B.true\)</span>是显示的标号而<span class="math-inline">\(B.false\)</span>是<code>fallthrough</code>，将产生一条<code>if</code>指令确保条件为假时控制流可以直落；反之产生一条<code>ifFalse</code>指令。如果都是<code>fallthrough</code>将不产生任何跳转指令。新语义规则如下：</p>
+<pre><code class="language-c">test = E1.addr comp.op E2.addr
+s = if B.true != fallthrough and B.false != fallthrough then
+             gen(&#39;if&#39; test &#39;goto&#39; B.true) || gen(&#39;goto&#39; B.false)
+         else if B.true != fallthrough then gen(&#39;if&#39; test &#39;goto&#39; B.true)
+         else if B.false != fallthrough then gen(&#39;ifFalse&#39; test &#39;goto&#39; B.false)
+         else &#39;&#39;
+B.code = E1.code || E2.code || s
+</code></pre>
+<p>但是在短路运算中，会稍微不同。比如<span class="math-inline">\(B\to B_1\|B_2\)</span>，如果<span class="math-inline">\(B.true\)</span>为<code>fallthrough</code>那么<span class="math-inline">\(B\)</span>为真是会直落到之后的语句。但是<span class="math-inline">\(B_1\)</span>为真时会短路该表达式，必须进行转跳而跳过<span class="math-inline">\(B_2\)</span>，直接到达<span class="math-inline">\(B\)</span>的下一条指令。而<span class="math-inline">\(B_1\)</span>为假时，需要由<span class="math-inline">\(B_2\)</span>来决定表达式的值，因此需要保证<span class="math-inline">\(B_1.false\)</span>可以正确由<span class="math-inline">\(B_1\)</span>直落到<span class="math-inline">\(B_2\)</span>。新的语义规则如下</p>
+<pre><code class="language-c">B1.true = if B.true != fallthrough then B.true else newlabel()
+B1.false = fallthrough
+B2.true = B.true
+B2.false = B.false
+B.code = if B.true != fallthrough then B1.code || B2.code
+         else B1.code || B2.code || label(B1.true)
+</code></pre>
+<h3 id="6-6-6布尔值与转跳代码">6.6.6布尔值与转跳代码</h3>
+<p>对于一个只是求值布尔表达式，而非控制流中的布尔表达式，就不能像控制流中如此实现。因此可以</p>
+<ul>
+<li>使用两趟处理法。在构造出完整的抽象语法树后，进行深度优先遍历，依据语义计算得到相应的翻译结果</li>
+<li>对语句进行一趟处理，对表达式进行两趟处理。</li>
+</ul>
+<p>在布尔表达式上，可以为它们生成转跳代码，并在出口处将<span class="math-inline">\(true\)</span>和<span class="math-inline">\(false\)</span>赋值给临时变量。比如<span class="math-inline">\(x=a&lt;b\&amp;\&amp;c&lt;d\)</span>可以实现为</p>
+<div class="math-display">\[
+\begin{aligned}
+&amp; ifFalse\ a\ &lt;\ b\ \texttt{goto}\ L_{1}\\
+&amp; ifFalse\ c\ &lt;\ d\ \texttt{goto}\ L_{1}\\
+&amp; t\ =\ true\\
+&amp; \texttt{goto}\ L_{2}\\
+L_{1}:\quad &amp; t\ =\ false\\
+L_{2}:\quad &amp; x\ =\ t
+\end{aligned}
+\]</div>
+<h3 id="6-6-7练习">6.6.7练习</h3>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>在6.6.3中的SDD中添加处理下列控制流构造的规则：</p>
+<ol>
+<li><span class="math-inline">\(\textbf{repeat }S\textbf{ while }B\)</span></li>
+<li><span class="math-inline">\(\textbf{for }(S_1;B;S_2)S_3\)</span></li>
+</ol>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>现代计算机试图在同一时刻执行多条指令，其中包括各种分支指令。因此，当计算机投机性地预先执行某个分支，但实际控制流却进入另一分支时（此时所有预先执行的投机工作将被抛弃），付出的代价是很大的。因此我们希望尽可能地减少分支数量。</p>
+<p>修改6.6.3中的SDD的<span class="math-inline">\(while\)</span>循环语句的规则，基于将<span class="math-inline">\(\textbf{while}(B)S\)</span>当作<span class="math-inline">\(\textbf{if}(B)\{\textbf{repeat } S\textbf{ until }!(B)\}\)</span>实现。</p>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>假设<span class="math-inline">\(C\)</span>中存在一个异或运算。按照6.6.4的SDD风格写出这个运算符的代码生成规则。</p>
+</div>
+</div>
+<h2 id="6-7回填">6.7回填</h2>
+<p><strong>回填（backpatching）</strong>使用转跳指令组成的列表作为综合属性，在生成转跳指令时暂时不指定转跳指令的目标，而是在确定目标标号时填充这些目标标号。同一个列表中的所有转跳指令具有相同的标号。</p>
+<p>回填技术可以用在<strong>一趟式扫描</strong>中完成对布尔表达式或控制流语句的目标代码生成。虽然目标代码的形式与前文介绍的相同，但处理标号的方式不同。回填可以使用<span class="math-inline">\(B.truelist\)</span>和<span class="math-inline">\(B.falselist\)</span>来管理布尔表达式的转跳代码的标号。控制语句中的<span class="math-inline">\(S.nextlist\)</span>是用来管理下一跳的代码标号。在生成这些代码时，标号字段是尚未填写的，将这些不完整的转跳指令保存在指令列表中。</p>
+<p>在实现上，主要由三个函数完成</p>
+<ul>
+<li><code>makelist(label)</code>生成只包含转跳到<span class="math-inline">\(label\)</span>的指令列表</li>
+<li><code>merge(l1, l2)</code>将两个列表合并</li>
+<li><code>backpatch(l, label)</code>将<span class="math-inline">\(label\)</span>作为目标标号插入列表中的各个指令中</li>
+</ul>
+<p>为布尔表达式构造自底向上分析的文法。</p>
+<div class="math-display">\[
+\begin{aligned}
+B &amp;\rightarrow{} B_{1}\,||\,M\,B_{2}\ |\ B_{1}\,\&amp;\&amp;\,M\,B_{2}\ |\ !\,B_{1}\ |\ (\,B_{1}\,)\ |\ E_{1}\,\textbf{comp}\,E_{2}\ |\ \textbf{true}\ |\ \textbf{false}\\
+M &amp;\rightarrow{} \varepsilon
+\end{aligned}
+\]</div>
+<p>针对该文法，重新设计SDT。</p>
+<div class="math-display">\[
+\begin{array}{llll}
+B &amp;\rightarrow{} B_{1}\ ||\ M\,B_{2}          &amp; \{ &amp; backpatch(B_{1}.falselist,\,M.instr);\\
+&amp;                                 &amp;    &amp; B.truelist\ =\ merge(B_{1}.truelist,\,B_{2}.truelist);\\
+&amp;                                 &amp;    &amp; B.falselist\ =\ B_{2}.falselist;\ \ \}\\
+B &amp;\rightarrow{} B_{1}\ \&amp;\&amp;\ M\,B_{2}        &amp; \{ &amp; backpatch(B_{1}.truelist,\,M.instr);\\
+&amp;                                 &amp;    &amp; B.truelist\ =\ B_{2}.truelist;\\
+&amp;                                 &amp;    &amp; B.falselist\ =\ merge(B_{1}.falselist,\,B_{2}.falselist);\ \ \}\\
+B &amp;\rightarrow{} !\,B_{1}                     &amp; \{ &amp; B.truelist\ =\ B_{1}.falselist;\\
+&amp;                                 &amp;    &amp; B.falselist\ =\ B_{1}.truelist;\ \ \}\\
+B &amp;\rightarrow{} (\,B_{1}\,)                  &amp; \{ &amp; B.truelist\ =\ B_{1}.truelist;\\
+&amp;                                 &amp;    &amp; B.falselist\ =\ B_{1}.falselist;\ \ \}\\
+B &amp;\rightarrow{} E_{1}\ \textbf{comp}\ E_{2}  &amp; \{ &amp; B.truelist\ =\ makelist(nextinstr);\\
+&amp;                                 &amp;    &amp; B.falselist\ =\ makelist(nextinstr + 1);\\
+&amp;                                 &amp;    &amp; gen(&#39;if&#39;\ E_{1}.addr\ \textbf{comp}.op\ E_{2}.addr\ &#39;goto\ \_&#39;);\\
+&amp;                                 &amp;    &amp; gen(&#39;goto\ \_&#39;);\ \ \}\\
+B &amp;\rightarrow{} \textbf{true}                &amp; \{ &amp; B.truelist\ =\ makelist(nextinstr);\\
+&amp;                                 &amp;    &amp; gen(&#39;goto\ \_&#39;);\ \ \}\\
+B &amp;\rightarrow{} \textbf{false}               &amp; \{ &amp; B.falselist\ =\ makelist(nextinstr);\\
+&amp;                                 &amp;    &amp; gen(&#39;goto\ \_&#39;);\ \ \}\\
+M &amp;\rightarrow{} \varepsilon                            &amp; \{ &amp; M.instr\ =\ nextinstr;\ \ \}
+\end{array}
+\]</div>
+<p>控制转移语句也可以用类似的方法实现。</p>
+
+    </main>
+  </div>
+</body>
+</html>

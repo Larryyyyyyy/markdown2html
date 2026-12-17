@@ -1,54 +1,68 @@
+(* 行内 *)
 InlineSeq      ::= Inline*
 
-(* 优先级从高到低排列 *)
-Inline         ::= AtomicSpan         (* 第 1 优先级：原子屏蔽层，内部不递归 *)
-                 | BracketSpan        (* 第 2 优先级：链接与图片，构成定界符隔离边界 *)
-                 | DelimiterSpan      (* 第 3 优先级：强调/加粗/删除线，受双栈消歧 *)
-                 | Break              (* 软换行 / 硬换行 *)
-                 | PlainText          (* 第 4 优先级：普通文本与未闭合符号的降级兜底 *)
+(* 原子屏蔽层 > 括号链接层 > 修饰定界层 > 换行 > 降级文本 *)
+Inline         ::= AtomicSpan
+                 | BracketSpan
+                 | DelimiterSpan
+                 | Break
+                 | PlainText
 
-(* ---------- 1. 原子屏蔽层（词法/最高优先级消费） ---------- *)
+(* 原子屏蔽层 *)
 AtomicSpan     ::= CodeSpan
                  | InlineMath
                  | EscapeSeq
 
-(* 行内代码：首尾反引号数量严格相等 k >= 1，内部按字面保留 *)
+(* 短代码块 *)
 CodeSpan       ::= BACKTICK_RUN RAW_CHAR+ BACKTICK_RUN
                    ⟨ len(open) == len(close) ⟩
 
-(* 行内公式：单 $ 定界，保护 LaTeX 中的 * _ \ { } 等符号不被误解析 *)
+(* 行内数学公式 *)
 InlineMath     ::= '$' MATH_CHAR+ '$'
-                   ⟨ !starts_with_space && !ends_with_space
-                     && !preceded_by_backslash ⟩
+                   ⟨ !starts_with_ws && !ends_with_ws
+                     && !ends_with_odd_backslashes(MATH_CHAR+) ⟩
 
-(* 反斜杠转义：仅对 ASCII 标点生效 *)
+(* 反斜杠转义 *)
 EscapeSeq      ::= '\' ASCII_PUNCT
 
-(* ---------- 2. 括号结构层（Bracket Stack） ---------- *)
-BracketSpan    ::= Image | Link
+(* 括号结构层 *)
+BracketSpan    ::= Image
+                 | Link
 
+(* 图像 *)
 Image          ::= '![' InlineSeq '](' LinkDest (SPACE+ LinkTitle)? ')'
+(* 链接 *)
 Link           ::= '['  InlineSeq '](' LinkDest (SPACE+ LinkTitle)? ')'
-                   ⟨ Link 内部禁止嵌套 Link（遵循 CommonMark） ⟩
+                   ⟨ Link 内部禁止嵌套 Link；允许 Link 内部嵌套 Image ⟩
 
-(* ---------- 3. 修饰定界层（Delimiter Stack） ---------- *)
+(* 修饰定界层 *)
 DelimiterSpan  ::= Strong
                  | Emphasis
                  | Strikethrough
 
-Strong         ::= '**' InlineSeq '**'
-                 | '__' InlineSeq '__'
-                   ⟨ open: left_flanking; close: right_flanking ⟩
+(* 粗体 *)
+Strong         ::= ('**' InlineSeq '**')
+                 | ('__' InlineSeq '__')
+                   ⟨ can_open(open) && can_close(close) && rule_of_3 ⟩
 
-Emphasis       ::= '*' InlineSeq '*'
-                 | '_' InlineSeq '_'
-                   ⟨ open: left_flanking; close: right_flanking ⟩
+(* 斜体 *)
+Emphasis       ::= ('*' InlineSeq '*')
+                 | ('_' InlineSeq '_')
+                   ⟨ can_open(open) && can_close(close) && rule_of_3 ⟩
 
+(* 删除线 *)
 Strikethrough  ::= '~~' InlineSeq '~~'
+                   ⟨ orig_len(open) == 2 && orig_len(close) == 2 ⟩
 
-(* ---------- 4. 换行与兜底文本 ---------- *)
-Break          ::= HardBreak | SoftBreak
-HardBreak      ::= ('  '+ | '\') EOL
+(* 换行与兜底降级 *)
+Break          ::= HardBreak
+                 | SoftBreak
+
+(* 换行 *)
+HardBreak      ::= (' '{2,} | '\') EOL
+
+(* 段落内普通换行，比如 shift + enter 那样 *)
 SoftBreak      ::= EOL
 
-PlainText      ::= TEXT_RUN | UNMATCHED_DELIMITER | UNMATCHED_BRACKET
+(* 普通文本与未闭合符号兜底降级 *)
+PlainText      ::= TEXT_RUN | UNMATCHED_ATOMIC | UNMATCHED_BRACKET | UNMATCHED_DELIM

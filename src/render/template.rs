@@ -87,6 +87,10 @@ const DEFAULT_CSS: &str = r#"
   --tip-bg: #dafbe133;
   --warn-border: #9a6700;
   --warn-bg: #fff8c566;
+  --important-border: #8250df;
+  --important-bg: #fbefff66;
+  --caution-border: #cf222e;
+  --caution-bg: #ffebe966;
 }
 * { box-sizing: border-box; }
 body {
@@ -146,9 +150,13 @@ body {
 }
 .callout-tip { border-left-color: var(--tip-border); background: var(--tip-bg); }
 .callout-warning { border-left-color: var(--warn-border); background: var(--warn-bg); }
+.callout-important { border-left-color: var(--important-border); background: var(--important-bg); }
+.callout-caution { border-left-color: var(--caution-border); background: var(--caution-bg); }
 .callout-title { font-weight: 700; margin-bottom: 0.4rem; }
 .callout-tip .callout-title { color: var(--tip-border); }
 .callout-warning .callout-title { color: var(--warn-border); }
+.callout-important .callout-title { color: var(--important-border); }
+.callout-caution .callout-title { color: var(--caution-border); }
 .callout-body > :first-child { margin-top: 0; }
 .callout-body > :last-child { margin-bottom: 0; }
 .table-wrap { overflow-x: auto; margin: 1rem 0; }

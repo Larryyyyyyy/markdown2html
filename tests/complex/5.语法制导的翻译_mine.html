@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title></title>
+  <style>
+:root {
+  --bg: #ffffff;
+  --fg: #1f2328;
+  --muted: #59636e;
+  --border: #d0d7de;
+  --code-bg: #f6f8fa;
+  --accent: #0969da;
+  --tip-border: #1a7f37;
+  --tip-bg: #dafbe133;
+  --warn-border: #9a6700;
+  --warn-bg: #fff8c566;
+  --important-border: #8250df;
+  --important-bg: #fbefff66;
+  --caution-border: #cf222e;
+  --caution-bg: #ffebe966;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.7;
+  color: var(--fg);
+  background: var(--bg);
+}
+.layout {
+  display: flex;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  gap: 2.5rem;
+}
+.toc {
+  width: 240px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 1.5rem;
+  align-self: flex-start;
+  max-height: calc(100vh - 3rem);
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+  padding-right: 1rem;
+  font-size: 0.88rem;
+}
+.toc-title { font-weight: 600; margin-bottom: 0.6rem; color: var(--fg); }
+.toc ul { list-style: none; padding: 0; margin: 0; }
+.toc li { margin: 0.25rem 0; }
+.toc a { color: var(--muted); text-decoration: none; }
+.toc a:hover { color: var(--accent); }
+.toc-l2 { padding-left: 0.75rem; }
+.toc-l3 { padding-left: 1.5rem; }
+.toc-l4 { padding-left: 2.25rem; }
+.markdown-body { flex: 1; min-width: 0; }
+.markdown-body h1, .markdown-body h2 {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.3em;
+  margin-top: 1.8em;
+}
+.markdown-body h3 { margin-top: 1.4em; }
+.markdown-body p { margin: 0.8em 0; }
+.markdown-body blockquote {
+  margin: 1rem 0;
+  padding: 0.25rem 1rem;
+  color: var(--muted);
+  border-left: 4px solid var(--border);
+}
+.callout {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--accent);
+  border-radius: 6px;
+  background: var(--code-bg);
+}
+.callout-tip { border-left-color: var(--tip-border); background: var(--tip-bg); }
+.callout-warning { border-left-color: var(--warn-border); background: var(--warn-bg); }
+.callout-important { border-left-color: var(--important-border); background: var(--important-bg); }
+.callout-caution { border-left-color: var(--caution-border); background: var(--caution-bg); }
+.callout-title { font-weight: 700; margin-bottom: 0.4rem; }
+.callout-tip .callout-title { color: var(--tip-border); }
+.callout-warning .callout-title { color: var(--warn-border); }
+.callout-important .callout-title { color: var(--important-border); }
+.callout-caution .callout-title { color: var(--caution-border); }
+.callout-body > :first-child { margin-top: 0; }
+.callout-body > :last-child { margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid var(--border); padding: 0.5rem 0.75rem; }
+thead th { background: var(--code-bg); font-weight: 600; }
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  background: var(--code-bg);
+  padding: 0.15em 0.35em;
+  border-radius: 4px;
+}
+pre {
+  background: var(--code-bg);
+  padding: 1rem;
+  border-radius: 6px;
+  overflow-x: auto;
+}
+pre code { background: none; padding: 0; }
+img { max-width: 100%; height: auto; border-radius: 4px; }
+.math-display { overflow-x: auto; margin: 1rem 0; }
+@media (max-width: 860px) {
+  .layout { flex-direction: column; }
+  .toc { position: static; width: 100%; max-height: none; border-right: none; border-bottom: 1px solid var(--border); padding: 0 0 1rem; }
+}
+</style>
+  <script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['\\(', '\\)']],
+    displayMath: [['\\[', '\\]']],
+    processEscapes: false
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+  }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="toc"><div class="toc-title">目录</div><ul>
+  <li class="toc-l1"><a href="#5-语法制导的翻译">5.语法制导的翻译</a></li>
+  <li class="toc-l2"><a href="#5-1语法制导定义">5.1语法制导定义</a></li>
+  <li class="toc-l3"><a href="#5-1-1继承属性与综合属性">5.1.1继承属性与综合属性</a></li>
+  <li class="toc-l3"><a href="#5-1-2在语法分析树的结点上对sdd求值">5.1.2在语法分析树的结点上对SDD求值</a></li>
+  <li class="toc-l3"><a href="#5-1-3练习">5.1.3练习</a></li>
+  <li class="toc-l2"><a href="#5-2sdd求值顺序">5.2SDD求值顺序</a></li>
+  <li class="toc-l3"><a href="#5-2-1依赖图">5.2.1依赖图</a></li>
+  <li class="toc-l3"><a href="#5-2-2属性求值顺序">5.2.2属性求值顺序</a></li>
+  <li class="toc-l3"><a href="#5-2-3s属性的定义">5.2.3S属性的定义</a></li>
+  <li class="toc-l3"><a href="#5-2-4l属性的定义">5.2.4L属性的定义</a></li>
+  <li class="toc-l3"><a href="#5-2-5具有受控副作用的语义规则">5.2.5具有受控副作用的语义规则</a></li>
+  <li class="toc-l2"><a href="#5-3语法制导翻译的应用">5.3语法制导翻译的应用</a></li>
+  <li class="toc-l3"><a href="#5-3-1抽象语法树的构建">5.3.1抽象语法树的构建</a></li>
+  <li class="toc-l3"><a href="#5-3-2类型的结构">5.3.2类型的结构</a></li>
+  <li class="toc-l3"><a href="#5-3-3练习">5.3.3练习</a></li>
+  <li class="toc-l2"><a href="#5-4语法制导的翻译方案">5.4语法制导的翻译方案</a></li>
+  <li class="toc-l3"><a href="#5-4-1后缀翻译方案">5.4.1后缀翻译方案</a></li>
+  <li class="toc-l3"><a href="#5-4-2后缀sdt的语法分析栈实现">5.4.2后缀SDT的语法分析栈实现</a></li>
+  <li class="toc-l3"><a href="#5-4-3产生式内部带有语义动作的sdt">5.4.3产生式内部带有语义动作的SDT</a></li>
+  <li class="toc-l2"><a href="#5-4-4从sdt中消除左递归">5.4.4从SDT中消除左递归</a></li>
+  <li class="toc-l3"><a href="#5-4-5l属性定义的sdt">5.4.5L属性定义的SDT</a></li>
+  <li class="toc-l3"><a href="#5-4-6练习">5.4.6练习</a></li>
+  <li class="toc-l2"><a href="#5-5实现l属性的sdd">5.5实现L属性的SDD</a></li>
+  <li class="toc-l3"><a href="#5-5-1在递归下降语法分析中进行翻译">5.5.1在递归下降语法分析中进行翻译</a></li>
+  <li class="toc-l3"><a href="#5-5-2边扫描边生成代码">5.5.2边扫描边生成代码</a></li>
+  <li class="toc-l3"><a href="#5-5-3l属性的sdd和ll语法分析">5.5.3L属性的SDD和LL语法分析</a></li>
+  <li class="toc-l3"><a href="#5-5-4l属性的sdd的自底向上语法分析">5.5.4L属性的SDD的自底向上语法分析</a></li>
+</ul></aside>
+
+    <main class="markdown-body">
+<h1 id="5-语法制导的翻译">5.语法制导的翻译</h1>
+<p>最通用的语法制导翻译的方法是先通过构造一棵语法分析树，然后通过访问这棵树的各个结点来计算结点的属性值。在很多情况下，翻译可以在语法扫描分析期间完成，不需要构造出明确的语法分析树。</p>
+<p>语法制导翻译主要有两类：</p>
+<ul>
+<li>L 属性翻译（从左到右）：可以在语法分析过程中完成的翻译方案。</li>
+<li>S 属性翻译（综合）：可以很容易与自底向上语法分析过程联系起来。</li>
+</ul>
+<h2 id="5-1语法制导定义">5.1语法制导定义</h2>
+<p><strong>语法制导定义（Syntax-Directed Definition，SDD）</strong>是一个<strong>上下文无关文法（Context-Free Grammar，CFG）</strong>和属性及规则的结合。属性和文法符号相关联，而规则和产生式相关联。</p>
+<p>如果<span class="math-inline">\(X\)</span>是一个符号而<span class="math-inline">\(a\)</span>是<span class="math-inline">\(X\)</span>的一个属性，那么我们用<span class="math-inline">\(X.a\)</span>表示<span class="math-inline">\(a\)</span>在某个标号为<span class="math-inline">\(X\)</span>的分析树结点上的值。</p>
+<h3 id="5-1-1继承属性与综合属性">5.1.1继承属性与综合属性</h3>
+<p>处理非终结符的两种属性：</p>
+<ul>
+<li>
+<p><strong>综合属性（synthesized attribute）</strong></p>
+<p>在分析树结点<span class="math-inline">\(N\)</span>上的非终结符<span class="math-inline">\(A\)</span>的综合属性是由<span class="math-inline">\(N\)</span>上的产生式所关联的语义规则来定义的。</p>
+<p>这个产生式的头部一定是<span class="math-inline">\(A\)</span>，结点<span class="math-inline">\(N\)</span>上的综合属性只能通过<span class="math-inline">\(N\)</span>的子结点或<span class="math-inline">\(N\)</span>本身的属性值来定义。</p>
+</li>
+<li>
+<p><strong>继承属性（inherited attribute）</strong></p>
+<p>在分析树结点<span class="math-inline">\(N\)</span>上的非终结符<span class="math-inline">\(B\)</span>的继承属性是由<span class="math-inline">\(N\)</span>的父结点上的产生式所关联的语义规则来定义的。</p>
+<p>这个产生式的体中必然包含符号<span class="math-inline">\(B\)</span>，结点<span class="math-inline">\(N\)</span>上的继承属性只能通过<span class="math-inline">\(N\)</span>的父结点、<span class="math-inline">\(N\)</span>本身和<span class="math-inline">\(N\)</span>的兄弟结点上的属性来定义。</p>
+</li>
+</ul>
+<p>虽然不允许结点<span class="math-inline">\(N\)</span>的继承属性通过子结点上的属性来定义，但可以通过结点本身的继承属性定义综合属性。另外，终结符可以由综合属性，但不能有继承属性，它的属性值是由词法分析器提供的词法值，SDD中没有计算终结符的属性值的语义规则。</p>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<p>比如有一个简单的加乘计算器。</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>产生式</th>
+<th>语义规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><span class="math-inline">\(L\to E\textbf{n}\)</span></td>
+<td><span class="math-inline">\(L.val=E.val\)</span></td>
+</tr>
+<tr>
+<td>2</td>
+<td><span class="math-inline">\(E\to E_1+T\)</span></td>
+<td><span class="math-inline">\(E.val=E_1.val+T.val\)</span></td>
+</tr>
+<tr>
+<td>3</td>
+<td><span class="math-inline">\(E\to T\)</span></td>
+<td><span class="math-inline">\(E.val=T.val\)</span></td>
+</tr>
+<tr>
+<td>4</td>
+<td><span class="math-inline">\(T\to T_1∗F\)</span></td>
+<td><span class="math-inline">\(T.val=T_1.val\times F.val\)</span></td>
+</tr>
+<tr>
+<td>5</td>
+<td><span class="math-inline">\(T\to F\)</span></td>
+<td><span class="math-inline">\(T.val = F.val\)</span></td>
+</tr>
+<tr>
+<td>6</td>
+<td><span class="math-inline">\(F\to(E)\)</span></td>
+<td><span class="math-inline">\(F.val = E.val\)</span></td>
+</tr>
+<tr>
+<td>7</td>
+<td><span class="math-inline">\(F\to \textbf{digit}\)</span></td>
+<td><span class="math-inline">\(F.val=\textbf{digit}.lexval\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>产生式1设置了整个表达式的值。</li>
+<li>产生式2的值由它的两个子结点的值求和得来。</li>
+<li>产生式4的值由它的两个子结点的值求积得来。</li>
+<li>产生式7的值由词法单元返回的数值得来。</li>
+</ul>
+<p>这个只包含综合属性的SDD被称作<strong>S属性（S-attribute）SDD</strong>，它的头部的非终结符的值都由产生式的体的属性值计算得来。</p>
+</div>
+</div>
+<p>一个没有副作用的SDD也被称为<strong>属性文法（attribute grammar）</strong>，一个属性文法的规则仅仅通过其他属性值和常量值来定义一个属性值。</p>
+<h3 id="5-1-2在语法分析树的结点上对sdd求值">5.1.2在语法分析树的结点上对SDD求值</h3>
+<p>在语法分析器上进行求值有助于将SDD翻译方案可视化，虽然实际上不需要构建语法分析树。</p>
+<p>在应用一个SDD规则之前首先构造出一棵语法分析树，并用这些规则对树上的各个结点上的所有属性进行求值。</p>
+<p>一个显示了各个属性值的语法分析树称作<strong>注释语法分析树（annotated parse tree）</strong>。</p>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<p><img src="./pictures/image-20261103164631519.png" alt="image-20261103164631519" /></p>
+</div>
+</div>
+<p>在对某个结点的属性进行求值之前，需要先求出这个属性所依赖的所有属性值。</p>
+<p>对于综合属性，可以按照任何自底向上的书序计算属性值。</p>
+<p>对于由综合属性和继承属性的SDD，不能保证有一个顺序来对各个结点上的属性进行求值。比如产生式<span class="math-inline">\(A\to B\)</span>，语义规则为</p>
+<div class="math-display">\[
+A.s=B.i\\
+B.i=A.s+1
+\]</div>
+<p>这个规则是循环的，不可能先求出结点的<span class="math-inline">\(A.s\)</span>或子结点的<span class="math-inline">\(B.i\)</span>中的一个值。</p>
+<blockquote>
+<p>从计算的角度上看，给定一个SDD，很难确定是否存在属性值上的循环依赖关系，但存在SDD的一个有用子类，它能保证对每棵语法分析树都存在一个求值顺序。</p>
+</blockquote>
+<p>当一棵语法分析树的结构和源代码的抽象语法不匹配时，继承属性是很有用的。因为文法不是为了翻译而定义的，是为了语法分析而进行定义的，因此可能产生不匹配的情况。</p>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<p>现在再实现一个无左递归的SDD文法，用于计算<code>3*5</code>这样的项。</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>产生式</th>
+<th>语义规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><span class="math-inline">\(T\to FT&#39;\)</span></td>
+<td><span class="math-inline">\(T’.inh = F.val; T.val = T’.syn\)</span></td>
+</tr>
+<tr>
+<td>2</td>
+<td><span class="math-inline">\(T’\to*FT’_1\)</span></td>
+<td><span class="math-inline">\(T&#39;_1.inh = T&#39;.inh\times F.val; T’.syn=T&#39;_1.syn\)</span></td>
+</tr>
+<tr>
+<td>3</td>
+<td><span class="math-inline">\(T’\to\epsilon\)</span></td>
+<td><span class="math-inline">\(T&#39;.syn=T&#39;.inh\)</span></td>
+</tr>
+<tr>
+<td>4</td>
+<td><span class="math-inline">\(F→\textbf{digit}\)</span></td>
+<td><span class="math-inline">\(F.val=\textbf{digit}.lexval\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>自顶向下的过程中，第一个输入<code>3</code>将与<code>*</code>不在同一棵子树下，我们需要使用继承属性将运算分量传递给运算符<code>*</code>。非终结符<span class="math-inline">\(T\)</span>和<span class="math-inline">\(F\)</span>各自有一个综合属性<span class="math-inline">\(val\)</span>，终结符<span class="math-inline">\(\textbf{digit}\)</span>有一个综合属性<span class="math-inline">\(lexval\)</span>，非终结符<span class="math-inline">\(T&#39;\)</span>有一个继承属性<span class="math-inline">\(inh\)</span>和一个综合属性<span class="math-inline">\(syn\)</span>。</p>
+<p>这些语义规则基于如下思想：运算符 <code>*</code> 的做运算分量是通过继承得到的。也就是说，<span class="math-inline">\(T&#39;\to∗FT&#39;\)</span>的头部继承了产生体中的<code>*</code>左运算分量。当递归地处理完毕后，这个结果就通过综合属性传递到树的根部。</p>
+<p><img src="./pictures/image-20261103182939611.png" alt="image-20261103182939611" /></p>
+</div>
+</div>
+<h3 id="5-1-3练习">5.1.3练习</h3>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>对于SDD</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>产生式</th>
+<th>语义规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><span class="math-inline">\(L\to E\textbf{n}\)</span></td>
+<td><span class="math-inline">\(L.val=E.val\)</span></td>
+</tr>
+<tr>
+<td>2</td>
+<td><span class="math-inline">\(E\to E_1+T\)</span></td>
+<td><span class="math-inline">\(E.val=E_1.val+T.val\)</span></td>
+</tr>
+<tr>
+<td>3</td>
+<td><span class="math-inline">\(E\to T\)</span></td>
+<td><span class="math-inline">\(E.val=T.val\)</span></td>
+</tr>
+<tr>
+<td>4</td>
+<td><span class="math-inline">\(T\to T_1∗F\)</span></td>
+<td><span class="math-inline">\(T.val=T_1.val\times F.val\)</span></td>
+</tr>
+<tr>
+<td>5</td>
+<td><span class="math-inline">\(T\to F\)</span></td>
+<td><span class="math-inline">\(T.val = F.val\)</span></td>
+</tr>
+<tr>
+<td>6</td>
+<td><span class="math-inline">\(F\to(E)\)</span></td>
+<td><span class="math-inline">\(F.val = E.val\)</span></td>
+</tr>
+<tr>
+<td>7</td>
+<td><span class="math-inline">\(F\to \textbf{digit}\)</span></td>
+<td><span class="math-inline">\(F.val=\textbf{digit}.lexval\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>给出下列表达式对应的注释语法分析树：</p>
+<ol>
+<li><code>(3+4)*(5+6)n</code></li>
+<li><code>1*2*3*(4+5)n</code></li>
+<li><code>(9+8*(7+6)+5)*4n</code></li>
+</ol>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>扩展这一节例子中第二个SDD，使它可以像第一个SDD所示的那样处理表达式。</p>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>使用你在上一练习得到的SDD，重复上上个练习。</p>
+</div>
+</div>
+<h2 id="5-2sdd求值顺序">5.2SDD求值顺序</h2>
+<p><strong>依赖图（dependency graph）</strong>是一个有用的工具，它可以确定一棵给定的语法分析树中各个属性实例的求值顺序。注释语法分析树显示了各个属性的值，依赖图可以帮我们确定如何计算这些值。</p>
+<h3 id="5-2-1依赖图">5.2.1依赖图</h3>
+<p>依赖图描述了某个语法分析树中的属性实例之间的信息流。从一个属性实例到另一个属性实例的边表示计算第二个属性实例时需要第一个属性实例的值。图中的边表示语义规则所蕴含的约束。详细说明：</p>
+<ul>
+<li>对于语法分析树的结点，比如一个标号为文法符号<span class="math-inline">\(X\)</span>的结点，和<span class="math-inline">\(X\)</span>关联的每个属性都在依赖图中有一个结点。</li>
+<li>假设和产生式<span class="math-inline">\(p\)</span>关联的语义规则通过<span class="math-inline">\(X.c\)</span>的值定义了综合属性<span class="math-inline">\(A.b\)</span>的值 (还可能用到其他属性值)。那么相应依赖图中有一条从<span class="math-inline">\(X.c\)</span>到<span class="math-inline">\(A.b\)</span>的边。</li>
+<li>假设和产生式<span class="math-inline">\(p\)</span>关联的一个语义规则通过<span class="math-inline">\(X.a\)</span>的值定义了继承属性<span class="math-inline">\(B.c\)</span>的值。那么在相应依赖图中有一条从<span class="math-inline">\(X.a\)</span>到<span class="math-inline">\(B.c\)</span>的边。</li>
+</ul>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<p><img src="./pictures/image-20261103193238107.png" alt="image-20261103193238107" /></p>
+</div>
+</div>
+<h3 id="5-2-2属性求值顺序">5.2.2属性求值顺序</h3>
+<p>依赖图刻画了对一棵语法分析树中不同结点上的属性求值时可能采取的顺序。</p>
+<p>如果依赖图中有一条从结点<span class="math-inline">\(M\)</span>到结点<span class="math-inline">\(N\)</span>的边，那么先对<span class="math-inline">\(M\)</span>对应的属性求值，再对<span class="math-inline">\(N\)</span>对应的属性求值即图的<strong>拓扑排序（topological sort）</strong>。</p>
+<p>如果依赖图中存在任意的环，将不存在拓扑排序，即没办法对相应的SDD求值。</p>
+<h3 id="5-2-3s属性的定义">5.2.3S属性的定义</h3>
+<p>如果一个SDD的<strong>每个属性都是综合属性</strong>，那么这个SDD就是S-attribute Definition。S-attribute SDD可以按照分析树的结点，以任何自底向上的顺序计算各个属性值。因此S-attribute SDD可以在自底向上语法分析的过程中实现。</p>
+<h3 id="5-2-4l属性的定义">5.2.4L属性的定义</h3>
+<p>L-attribute SSD 的思想是在一个产生式体所关联的各个属性之间，依赖图的边总是从左到右。也就是说每个属性必须：</p>
+<ul>
+<li>要么是一个综合属性；</li>
+<li>要么是一个继承属性。但这个继承属性有如下规则限制。假设存在一个产生式<span class="math-inline">\(A\to X_1X_2\dots X_n\)</span>，且有一个通过这个产生式关联的规则计算得到的继承属性<span class="math-inline">\(X_i.a\)</span>，那么这个规则只能使用
+<ol>
+<li>和产生式的头部<span class="math-inline">\(A\)</span>关联的继承属性；</li>
+<li>位于<span class="math-inline">\(X_i\)</span>左边的文法符号实例<span class="math-inline">\(X_1,X_2,⋯ ,X_{i−1}\)</span>相关的继承属性或综合属性；</li>
+<li>和这个<span class="math-inline">\(X_i\)</span>实例本身相关的继承属性或综合属性，但是在由这个<span class="math-inline">\(X_i\)</span>的全部属性组成的依赖图中不存在环。</li>
+</ol>
+</li>
+</ul>
+<blockquote>
+<p>综合属性可以理解为返回值，继承属性则是参数。</p>
+<p>右边只能用左边的参数或返回值。</p>
+<p><span class="math-inline">\(A\)</span>的综合属性可以理解为最终返回值，自然可以使用其它所有属性。</p>
+</blockquote>
+<p>因此可以确定，之前乘法文法的规则，是一个L-attribute Definition SSD。</p>
+<h3 id="5-2-5具有受控副作用的语义规则">5.2.5具有受控副作用的语义规则</h3>
+<p>有时一个语义规则可能出现副作用，比如打印一个结果，或将一个标识符类型加入到符号表中。</p>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<p><strong>查改符号表</strong>：解析到<code>int x;</code>时，调用<code>symtab.put(&quot;x&quot;, INT)</code>，修改了全局状态。</p>
+<p><strong>生成目标代码</strong>：解析到表达式加法时，调用<code>emit(&quot;ADD R1, R2&quot;)</code>或<code>printf</code>，把汇编指令打在屏幕上。</p>
+</div>
+</div>
+<p>对于SDD，需要在属性文法与翻译方案之间找到一个平衡点。属性文法没有副作用，并支持任何与依赖图一致的求值顺序。翻译方案要求从左向右顺序求值，并允许语义行为包含任何代码片段。那么我们可以用以下方法之一控制SDD中的副作用：</p>
+<ul>
+<li>
+<p>支持那些不会对属性求值产生约束的附带副作用。即如果按照依赖图的任何拓扑排序进行属性求值，最终都可以产生正确的翻译结果，那么就允许副作用存在。</p>
+<blockquote>
+<p>只要不碍事。</p>
+</blockquote>
+</li>
+<li>
+<p>对允许的求值顺序添加约束，使得以任何允许的顺序求值都会产生相同的翻译结果。这个约束可以看作隐含加入到依赖图的边。</p>
+<blockquote>
+<p>有些副作用必须讲究先来后到，既然原本的属性之间没有连线，那就连线。</p>
+</blockquote>
+</li>
+</ul>
+<p>简单实现一个声明 D，可以声明基本类型 T (int 或 float)，后跟一个标识符列表。假设每个标识符录入符号表条目中。假设一个标识符的类型不会影响其他标识符对应的符号表条目，条目可以按照任意顺序进行更新。另外，SDD 也不检查标识符是否被声明了多次。</p>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>产生式</th>
+<th>语义规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><span class="math-inline">\(D\to TL\)</span></td>
+<td><span class="math-inline">\(L.inh=T.type\)</span></td>
+</tr>
+<tr>
+<td>2</td>
+<td><span class="math-inline">\(T→\textbf{int}\)</span></td>
+<td><span class="math-inline">\(T.type=integer\)</span></td>
+</tr>
+<tr>
+<td>3</td>
+<td><span class="math-inline">\(T\to\textbf{float}\)</span></td>
+<td><span class="math-inline">\(T.type=float\)</span></td>
+</tr>
+<tr>
+<td>4</td>
+<td><span class="math-inline">\(L\to L1,\textbf{id}\)</span></td>
+<td><span class="math-inline">\(L1.inh=L.inh;addType(\textbf{id}.entry,L.inh)\)</span></td>
+</tr>
+<tr>
+<td>5</td>
+<td><span class="math-inline">\(L\to\textbf{id}\)</span></td>
+<td><span class="math-inline">\(addType(\textbf{id}.entry,L.inh)\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><img src="./pictures/image-20261103200334490.png" alt="image-20261103200334490" /></p>
+</div>
+</div>
+<h2 id="5-3语法制导翻译的应用">5.3语法制导翻译的应用</h2>
+<p>语法制导的翻译技术通常用于类型检查与中间代码生成。</p>
+<p>本节主要应用于抽象语法树的构造。为了完成到中间代码的翻译，编译器接下来可能使用一组规则来编译这棵语法树（实际建立在SSD上）。</p>
+<h3 id="5-3-1抽象语法树的构建">5.3.1抽象语法树的构建</h3>
+<p>一棵语法树中的每个结点代表一个程序构造，这个结点的子结点代表这个构造有意义的组成部分。比如表达式<span class="math-inline">\(E_1+E_2\)</span>的语法树结点的标号为<span class="math-inline">\(+\)</span>，两个子结点分别代表子表达式<span class="math-inline">\(E_1\)</span>和<span class="math-inline">\(E_2\)</span>。</p>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<p>我们将使用具有适当数量的字段的对象来实现一棵语法分析树的各个结点。每个对象将有一个op字段，即这个结点的标号。这些对象将具有如下所述的其他字段：</p>
+<ul>
+<li>如果结点是叶结点，那么对象将有一个附加字段来存放这些叶节点的词法值。构造函数<code>Leaf(op, val)</code>创建一个叶对象。也可以把结点看作记录，那么Leaf可以返回指向叶结点对应的新记录的指针。</li>
+<li>如果结点是内部结点，那么它的附加字段的个数与该结点在语法分析树中的子结点个数相同。构造函数Node带有两个或多个参数<code>Node(op, c1, c2, ..., ck)</code>。</li>
+</ul>
+<p>以下示例为S属性定义为一个简单的表达式文法构造出语法树，这个文法只有二元运算符<span class="math-inline">\(+\)</span>和<span class="math-inline">\(-\)</span>，通常这两个运算符具有相同优先级且都是左结合。所有非终结符都有一个综合属性node，表示相应抽象语法树结点。</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>产生式</th>
+<th>语义规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><span class="math-inline">\(E\to E_1+T\)</span></td>
+<td><span class="math-inline">\(E.node=\textbf{new }Node(&#39;+&#39;,E_1.node,T.node)\)</span></td>
+</tr>
+<tr>
+<td>2</td>
+<td><span class="math-inline">\(E\to E_1−T\)</span></td>
+<td><span class="math-inline">\(E.node=\textbf{new }Node(&#39;-&#39;,E_1.node,T.node)\)</span></td>
+</tr>
+<tr>
+<td>3</td>
+<td><span class="math-inline">\(E\to T\)</span></td>
+<td><span class="math-inline">\(E.node=T.node\)</span></td>
+</tr>
+<tr>
+<td>4</td>
+<td><span class="math-inline">\(T\to(E)\)</span></td>
+<td><span class="math-inline">\(T.node=E.node\)</span></td>
+</tr>
+<tr>
+<td>5</td>
+<td><span class="math-inline">\(T\to\textbf{id}\)</span></td>
+<td><span class="math-inline">\(T.node=\textbf{new }Leaf(\textbf{id},\textbf{id}.entry)\)</span></td>
+</tr>
+<tr>
+<td>6</td>
+<td><span class="math-inline">\(T\to\textbf{num}\)</span></td>
+<td><span class="math-inline">\(T.node=\textbf{new }Leaf(\textbf{num},\textbf{num}.val)\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>比如说输入<span class="math-inline">\(a−4+c\)</span>构造一棵抽象语法树，这棵抽象语法树的结点被显示为记录，这些记录的第一个字段是op。</p>
+<ul>
+<li>抽象语法树的边用实线表示；</li>
+<li>基础的语法分析树的边用点状虚线表示（并没有真的生成它）；</li>
+<li>最后一种线状虚线表示<span class="math-inline">\(E.node\)</span>和<span class="math-inline">\(T.node\)</span>的值，每条线都指向适当的抽象语法树的结点。</li>
+</ul>
+<p><img src="./pictures/image-20261104100932893.png" alt="image-20261104100932893" /></p>
+<p>在自底向上分析过程中，有如下归约序列：</p>
+<div class="math-display">\[
+\begin{align}
+T&amp;\to id\\
+E&amp;\to T\\
+T&amp;\to num\\
+E&amp;\to E-T\\
+T&amp;\to id\\
+E&amp;\to E+T\\
+\end{align}
+\]</div>
+<p>我们可以得到如下的抽象语法树构造步骤：</p>
+<div class="math-display">\[
+\begin{align}
+p_1&amp;=\textbf{new }Leaf(\textbf{id},a);\\
+p_2&amp;=\textbf{new }Leaf(\textbf{num},4);\\
+p_3&amp;=\textbf{new }Node(&#39;-&#39;,p_1,p_2);\\
+p_4&amp;=\textbf{new }Leaf(\textbf{id},c);\\
+p_5&amp;=\textbf{new }Node(&#39;+&#39;,p_3,p_4);\\
+\end{align}
+\]</div>
+<p>如果改用自顶向下语法分析，得到的抽象语法树是相同的，其构造步骤也相同，但语法分析树的构造与抽象语法树的构造有极大不同。</p>
+<blockquote>
+<p>原文法蕴含左递归，需要先去除左递归。</p>
+</blockquote>
+<div class="math-display">\[
+\begin{align}
+E&amp;\to TE&#39;\\
+E&#39;&amp;\to+TE&#39;\\
+E&#39;&amp;\to-TE&#39;\\
+E&#39;&amp;\to\epsilon\\
+T&amp;\to(E)\\
+T&amp;\to id\\ 
+T&amp;\to num\\ 
+\end{align}
+\]</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>产生式</th>
+<th>语义规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><span class="math-inline">\(E\to TE&#39;\)</span></td>
+<td><span class="math-inline">\(E.node=E&#39;.syn;E&#39;.inh=T.node\)</span></td>
+</tr>
+<tr>
+<td>2</td>
+<td><span class="math-inline">\(E&#39;\to+TE_1&#39;\)</span></td>
+<td><span class="math-inline">\(E&#39;_{1}.inh=\textbf{new }Node(&#39;+&#39;,E&#39;.inh,T.node); E&#39;.syn=E&#39;_{1}.syn\)</span></td>
+</tr>
+<tr>
+<td>3</td>
+<td><span class="math-inline">\(E&#39;\to−TE_1&#39;\)</span></td>
+<td><span class="math-inline">\(E&#39;_{1}.inh=\textbf{new }Node(&#39;-&#39;,E&#39;.inh,T.node); E&#39;.syn=E&#39;_{1}.syn\)</span></td>
+</tr>
+<tr>
+<td>4</td>
+<td><span class="math-inline">\(E&#39;\to\epsilon\)</span></td>
+<td><span class="math-inline">\(E&#39;.syn=E&#39;.inh\)</span></td>
+</tr>
+<tr>
+<td>5</td>
+<td><span class="math-inline">\(T\to(E)\)</span></td>
+<td><span class="math-inline">\(T.node=E.node\)</span></td>
+</tr>
+<tr>
+<td>6</td>
+<td><span class="math-inline">\(T\to\textbf{id}\)</span></td>
+<td><span class="math-inline">\(T.node=\textbf{new }Leaf(\textbf{id},\textbf{id}.entry)\)</span></td>
+</tr>
+<tr>
+<td>7</td>
+<td><span class="math-inline">\(T\to\textbf{num}\)</span></td>
+<td><span class="math-inline">\(T.node=\textbf{new }Leaf(\textbf{num},\textbf{num}.val)\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>归约序列：</p>
+<div class="math-display">\[
+\begin{align}
+E&amp;\to TE&#39;\\
+T&amp;\to\textbf{id}\\
+E&#39;&amp;\to-TE&#39;\\
+T&amp;\to\textbf{num}\\
+E&#39;&amp;\to+TE&#39;\\
+T&amp;\to\textbf{id}\\
+E&#39;&amp;\to\epsilon
+\end{align}
+\]</div>
+<p>从上到下，从左到右为节点编号，用<span class="math-inline">\(p_i\)</span>表示综合属性，<span class="math-inline">\(p_i&#39;\)</span>表示继承属性，有抽象语法树构造步骤：</p>
+<div class="math-display">\[
+\begin{align}
+p_1&amp;=p_3\\
+p_3&#39;&amp;=p_2\\
+p_2&amp;=\textbf{new }Leaf(\textbf{id},a)\\
+p_5&#39;&amp;=\textbf{new }Node(&#39;-&#39;,p_3&#39;,p_4)\\
+p_3&amp;=p_5\\
+p_4&amp;=\textbf{new }Leaf(\textbf{num},4)\\
+p_7&#39;&amp;=\textbf{new }Node(&#39;+&#39;,p_5&#39;,p_6)\\
+p_5&amp;=p_7\\
+p_6&amp;=\textbf{new }Leaf(\textbf{id},c)\\
+p_7&amp;=p_7&#39;
+\end{align}
+\]</div>
+<p>把直有<span class="math-inline">\(=\)</span>的步骤处理一下，就可以得到相同的抽象语法树。</p>
+<p>对于同样的表达式<code>a-4+c</code>将有不一样的依赖图：</p>
+<p><img src="./pictures/image-20261104110239517.png" alt="image-20261104110239517" /></p>
+</div>
+</div>
+<h3 id="5-3-2类型的结构">5.3.2类型的结构</h3>
+<p>当语法分析树的结构与输入的抽象语法树结构不同时，继承属性是很有用的。这种情况下，继承属性可以用来将信息从语法分析树的一部分传递到另一部分。</p>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<p>比如C语言中的<code>int[2][3]</code>，相应的表达式可以是<code>array(2, array(3, integer))</code>。因此我们可以尝试用以下的SDD来构造语法分析树。</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>产生式</th>
+<th>语义规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">\(T\to BC\)</span></td>
+<td><span class="math-inline">\(T.t=C.t;C.b=B.t\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(B\to\textbf{int}\)</span></td>
+<td><span class="math-inline">\(B.t=integer\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(B\to\textbf{float}\)</span></td>
+<td><span class="math-inline">\(B.t=float\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(C\to[\textbf{num}]C_1\)</span></td>
+<td><span class="math-inline">\(C.t=array(\textbf{num}.val,C_1.t);C_1.b=C.b\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(C\to\epsilon\)</span></td>
+<td><span class="math-inline">\(C.t=C.b\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>非终结符<span class="math-inline">\(B\)</span>和<span class="math-inline">\(T\)</span>有一个表示类型的综合属性<span class="math-inline">\(t\)</span>，非终结符<span class="math-inline">\(C\)</span>有两个属性：继承属性<span class="math-inline">\(b\)</span>和综合属性<span class="math-inline">\(t\)</span>。继承属性<span class="math-inline">\(b\)</span>将一个基本类型沿树向下传播，而综合属性<span class="math-inline">\(t\)</span>则收集最终得到的结果。</p>
+<p><img src="./pictures/image-20261104182752273.png" alt="image-20261104182752273" /></p>
+</div>
+</div>
+<h3 id="5-3-3练习">5.3.3练习</h3>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>下面是涉及运算符<span class="math-inline">\(+\)</span>和整数或浮点运算分量的表达式的文法。区分浮点数的方法是看它有无小数点。</p>
+<div class="math-display">\[
+E\to E+T|T
+\]</div>
+<div class="math-display">\[
+T\to\textbf{num}.\textbf{num}|\textbf{num}
+\]</div>
+<ol>
+<li>
+<p>给出一个SDD来确定每个项<span class="math-inline">\(T\)</span>和表达式<span class="math-inline">\(E\)</span>的类型。</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>产生式</th>
+<th>语义规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">\(E\to E_1+T\)</span></td>
+<td><span class="math-inline">\(E.type = \text{if } (E_1.type == \text{float} \lor T.type == \text{float}) \text{ then float else int}\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(E\to T\)</span></td>
+<td><span class="math-inline">\(E.type=T.type\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(T\to\textbf{num}.\textbf{num}\)</span></td>
+<td><span class="math-inline">\(T.type=Type(float)\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(T\to\textbf{num}\)</span></td>
+<td><span class="math-inline">\(T.type=Type(int)\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</li>
+<li>
+<p>扩展刚刚的SDD，使得它可以把表达式转换成为后缀表达式。使用一个单目运算符<span class="math-inline">\(\textbf{intToFloat}\)</span>把一个整数转换为相等的浮点数。</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>产生式</th>
+<th>语义规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">\(E\to E_1+T\)</span></td>
+<td><span class="math-inline">\(\begin{aligned} E.type &amp;= \text{if } (E_1.type == \text{float} \lor T.type == \text{float}) \text{ then float else int} \\ E.code &amp;= \begin{cases} E_1.code\ T.code &#39;+&#39; &amp; \text{if } E_1.type == T.type \\ E_1.code &#39; \textbf{intToFloat }&#39;T.code &#39; +&#39; &amp; \text{if } E_1.type == \text{int} \land T.type == \text{float} \\ E_1.code\ T.code &#39; \textbf{intToFloat}&#39; &#39;+&#39; &amp; \text{if } E_1.type == \text{float} \land T.type == \text{int} \end{cases} \end{aligned}\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(E\to T\)</span></td>
+<td><span class="math-inline">\(E.type=T.type\\E.code=T.code\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(T\to\textbf{num}.\textbf{num}\)</span></td>
+<td><span class="math-inline">\(\begin{aligned} T.type &amp;= \text{float} \\ T.code &amp;= \textbf{num}_1.lexval \parallel &#39;.&#39; \parallel \textbf{num}_2.lexval \end{aligned}\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(T\to\textbf{num}\)</span></td>
+<td><span class="math-inline">\(\begin{aligned} T.type &amp;= \text{int} \\ T.code &amp;= \textbf{num}.lexval \end{aligned}\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>给出一个SDD，将一个带有<span class="math-inline">\(+\)</span>和<span class="math-inline">\(*\)</span>的中缀表达式翻译成没有冗余括号的表达式。比如，因为两个运算符都是左结合的，并且<span class="math-inline">\(*\)</span>的优先级高于<span class="math-inline">\(+\)</span> ，所以<span class="math-inline">\(((a*(b+c))*(d))\)</span>可翻译为<span class="math-inline">\(a*(b+c)*d\)</span>。</p>
+<div class="math-display">\[
+\begin{align}
+E&amp;\to E+T|T\\
+T&amp;\to T*F|F\\
+F&amp;\to (E)|num
+\end{align}
+\]</div>
+</div>
+</div>
+<h2 id="5-4语法制导的翻译方案">5.4语法制导的翻译方案</h2>
+<p><strong>语法制导的翻译方案（Syntax-Directed Translation Scheme，SDT）</strong>是语法制导定义的一种补充，是在其产生式体中嵌入了程序片段的一个上下文无关文法，这些片段称为<strong>语义动作</strong>，它们可以出现在产生式体的任何地方。任何SDT都可以通过下面的方式实现：</p>
+<p>首先构造一棵语法分析树，然后按照从左到右的深度优先顺序来执行这些动作，也就是说在一个前序遍历过程中执行。</p>
+<p>通常SDT在语法分析的过程中实现，不会真的构造一棵语法分析树。但着重点我们放在两类SDD上：</p>
+<ul>
+<li>基本文法可以用LR技术分析，且是S-attribute SDD。</li>
+<li>基本文法可以用LL技术分析，且是L-attribute SDD。</li>
+</ul>
+<p>在语法分析过程中实现的 SDT 可以按照如下的方式识别：将每个内嵌的语义动作替换为一个独有的<strong>标记非终结符</strong>。每个标记非终结符M只有一个产生式</p>
+<div class="math-display">\[
+M\to\epsilon
+\]</div>
+<p>如果带有标记非终结符的文法可以使用某个方法进行语法分析，那么这个SDT就可以在语法分析过程中实现。</p>
+<h3 id="5-4-1后缀翻译方案">5.4.1后缀翻译方案</h3>
+<p>最简单的实现SDD的情况是第一种文法，即可以用LR技术分析，且是S-attribute SDD。这种情况下我们可以构造出一个 SDT，其中的每个动作都放在产生式的最后，并在归约为头部的时候执行这个动作。所有动作都在产生式最右端的SDT称为<strong>后缀翻译方案</strong>。</p>
+<p>后缀SDT当归约发生时执行相应的语义动作。各个文法符号的属性值可以放到栈中的某个位置，使得执行归约的时候可以找到它们，最好的方法就是将属性和文法符号一起放入栈的记录里。</p>
+<p>如果所有属性都是综合属性，且所有动作都位于产生式某位，那么我们可以在把产生式体归约成产生式头的时候计算各个属性的值。</p>
+<h3 id="5-4-2后缀sdt的语法分析栈实现">5.4.2后缀SDT的语法分析栈实现</h3>
+<p>后缀SDT可以在LR语法分析的过程中实现，当归约发生时执行相应的语义动作。各个文法符号的属性值可以放到栈中的某个位置，使得执行归约的时候可以找到它们。</p>
+<blockquote>
+<p>最好的方法是将属性和文法符号（或者表示文法符号的LR状态）一起放在栈中的记录里。</p>
+</blockquote>
+<p>如果所有属性都是综合属性，并且所有动作都位于产生式的末端，那么我们可以在把产生式体归约成产生式头的时候计算各个属性的值。</p>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<p>比如<span class="math-inline">\(A\to XYZ\)</span>归约：</p>
+<p><img src="./pictures/image-20261129082705512.png" alt="image-20261129082705512" /></p>
+<p><span class="math-inline">\(A\)</span>将位于<span class="math-inline">\(X\)</span>所在的位置上。</p>
+</div>
+</div>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<p>以手写计算器的文法为例，可以看到这种做法如何直观：</p>
+<div class="math-display">\[
+\begin{align}
+&amp;L\to E\textbf{n}&amp;\{\text{print}(stack[top-1].val);\\
+&amp;&amp;top=top-1;\}\\
+&amp;E\to E_1+T&amp;\{stack[top-2].val=stack[top-2].val+stack[top].val;\\
+&amp;&amp;top=top-2;\}\\
+&amp;E\to T&amp;\\
+&amp;T\to T_1*F&amp;\{stack[top-2].val=stack[top-2].val\times stack[top].val;\\
+&amp;&amp;top=top-2\}\\
+&amp;T\to F&amp;\\
+&amp;F\to (E)&amp;\{stack[top-2].val=stack[top-1].val;\\
+&amp;&amp;top=top-2;\}\\
+&amp;F\to\textbf{digit}&amp;
+\end{align}
+\]</div>
+</div>
+</div>
+<h3 id="5-4-3产生式内部带有语义动作的sdt">5.4.3产生式内部带有语义动作的SDT</h3>
+<p>动作可以放在产生式体中的任何位置上。当一个动作左边的所有符号都被处理后，该动作立即执行。因此，如果有一个产生式</p>
+<div class="math-display">\[
+B\to X\{a\}Y
+\]</div>
+<p>那么我们识别<span class="math-inline">\(X\)</span>或者所有从<span class="math-inline">\(X\)</span>推导出的终结符之后，动作<span class="math-inline">\(a\)</span>就会执行。即：</p>
+<ul>
+<li>如果语法分析过程是自底向上的，那么我们在<span class="math-inline">\(X\)</span>的此次出现位于语法分析栈的栈顶时，立即执行动作<span class="math-inline">\(a\)</span>。</li>
+<li>如果语法分析过程是自顶向下的，那么在试图展开<span class="math-inline">\(Y\)</span>的本次出现或输入中检测<span class="math-inline">\(Y\)</span>之前执行动作语义<span class="math-inline">\(a\)</span>。</li>
+</ul>
+<p>可以在语法分析过程中实现的SDT包括后缀SDT和实现L属性的SDD介绍的L-attribute定义SDT。但不是所有的SDT都可以在语法分析过程中实现。</p>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<p>作为SDT的极端例子，不能在自顶向下或自底向上的语法分析过程中实现这个SDT。因为语法分析程序必须在它还不知道出现在输入中的运算符是<span class="math-inline">\(*\)</span>还是<span class="math-inline">\(+\)</span>的时候，就执行打印这些操作。</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>产生式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><span class="math-inline">\(L\to E\textbf{n}\)</span></td>
+</tr>
+<tr>
+<td>2</td>
+<td><span class="math-inline">\(E\to\{\text{print(&#39;+&#39;)};\}E_1+T\)</span></td>
+</tr>
+<tr>
+<td>3</td>
+<td><span class="math-inline">\(E\to T\)</span></td>
+</tr>
+<tr>
+<td>4</td>
+<td><span class="math-inline">\(T\to\{\text{print(&#39;-&#39;)};\}T_1*F\)</span></td>
+</tr>
+<tr>
+<td>5</td>
+<td><span class="math-inline">\(T\to F\)</span></td>
+</tr>
+<tr>
+<td>6</td>
+<td><span class="math-inline">\(F\to (E)\)</span></td>
+</tr>
+<tr>
+<td>7</td>
+<td><span class="math-inline">\(F\to\textbf{digit}\{\text{print}(\textbf{digit}.\text{lexval});\}\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p>任何SDT都可以按照下列方法实现：</p>
+<ol>
+<li>忽略语义动作，对输入进行语法分析，并产生一棵语法分析树。</li>
+<li>检查每个内部结点<span class="math-inline">\(N\)</span>，假设它的产生式为<span class="math-inline">\(A\to\alpha\)</span>，将<span class="math-inline">\(\alpha\)</span>中的各个动作当作<span class="math-inline">\(N\)</span>的附加结点加入，使得<span class="math-inline">\(N\)</span>的子结点从左到右和<span class="math-inline">\(\alpha\)</span>中的符号及动作完全一致。</li>
+<li>对这棵语法分析树进行前序遍历，且当访问到一个以某个动作为标号的结点时立刻执行这个动作。</li>
+</ol>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<p>现在构造表达式<span class="math-inline">\(3∗5+4\)</span>的语法分析树，可以按照构造的语法分析树得到这个前缀形式<span class="math-inline">\(+∗354\)</span></p>
+<p><img src="./pictures/image-20261129084323086.png" alt="image-20261129084323086" /></p>
+</div>
+</div>
+<h2 id="5-4-4从sdt中消除左递归">5.4.4从SDT中消除左递归</h2>
+<p>由于左递归文法不能在自顶向下的语法分析中进行，因此有了消除左递归的算法。当文法是SDT的一部分时，还需要考虑如何处理其中的动作。</p>
+<p>最简单的情况下，只关心一个SDT的动作的执行顺序的情况。如果每个动作只打印一个字符串，那就关心的是打印字符串的顺序。</p>
+<p>当转换文法的时候，将动作当成终结符好处理。基于这个思路，文法转换保存了由文法生成的符号串中终结符的顺序，因此动作在任何从左到右分析过程中都按照相同的顺序执行（无论是LR还是LL）。</p>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<p>消除左递归在LL文法中讲过。比如将<span class="math-inline">\(A\to A\alpha|\beta\)</span>转换为</p>
+<div class="math-display">\[
+A\to\beta R\\
+R\to\alpha R|\varepsilon
+\]</div>
+<p>将其应用到一个带有动作的产生式<span class="math-inline">\(E\to E_1+T\{\text{print(&#39;+&#39;);}\}|T\)</span>，消除左递归后得到</p>
+<div class="math-display">\[
+E\to TR\\
+R\to+T\{\text{print(&#39;+&#39;)};\}R\\
+R\to\varepsilon
+\]</div>
+</div>
+</div>
+<p>这种方式在计算S-attribute SDD时没有什么问题，但计算L-attribute SDD时需要非常小心。好消息是，可以实现一个通用的，解决单个递归产生式、单个非递归产生式并该左递归非终结符只有单个属性的方案。可以将此方案推广到多个递归/非递归产生式，但实现起来非常麻烦。</p>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<div class="math-display">\[
+A\to A_1Y\{A.a=g(A_1.a,Y.y)\}\\
+A\to X\{A.a=f(X.x)\}
+\]</div>
+<p>基础文法可以消除左递归改为</p>
+<div class="math-display">\[
+A\to XR\\
+R\to YR|\epsilon
+\]</div>
+<p>可以看出无论是在原文法上应用后缀SDT还是消除左递归后应用SDT，其结果都是相同的。只不过消除左递归后，还需要一个综合属性<span class="math-inline">\(R.s\)</span>沿树向上拷贝。</p>
+<p><img src="./pictures/image-20261129090549782.png" alt="image-20261129090549782" /></p>
+<p>最终可以得到SDT</p>
+<div class="math-display">\[
+\begin{align}
+&amp;A\to X\{R.i=f(X.x);\}R\{A.a=R.s;\}\\
+&amp;R\to Y\{R_1.i=g(R.i,Y.y);\}R_1\{R.s=R_1.s;\}\\
+&amp;R\to\varepsilon\{R.s=R.i;\}
+\end{align}
+\]</div>
+</div>
+</div>
+<h3 id="5-4-5l属性定义的sdt">5.4.5L属性定义的SDT</h3>
+<p>只要文法是LR的，就能保证S-attribute SDD转换成后缀SDT，后缀SDT可以正确的按照自底向上的方式进行语法分析和翻译。</p>
+<p>现在我们考虑更加一般化的情况，L-attribute SDD。基础文法假设采用自顶向下的方式进行语法分析，只需要将动作附加到一棵语法分析树中，并对其进行前序遍历时完成动作。因此我们可以用以下规则将L-attribute SDD转换到SDT：</p>
+<ol>
+<li>把计算某个非终结符<span class="math-inline">\(A\)</span>的继承属性的动作插入到产生式体中紧靠在<span class="math-inline">\(A\)</span>的本次出现之前的位置上。</li>
+<li>将计算一个产生式头的综合属性动作放在最右端。</li>
+</ol>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<div class="math-display">\[
+S\to\textbf{while}(C)S_1
+\]</div>
+<ul>
+<li>继承属性<span class="math-inline">\(S.next\)</span>是必须在<span class="math-inline">\(S\)</span>执行结束之后执行的代码的开始处标号。</li>
+<li>综合属性<span class="math-inline">\(S.code\)</span>是中间代码序列，实现了语句<span class="math-inline">\(S\)</span>并在最后跳转到<span class="math-inline">\(S.next\)</span>。</li>
+<li>继承属性<span class="math-inline">\(C.true\)</span>是必须在<span class="math-inline">\(C\)</span>为真时执行的代码的开始处标号。</li>
+<li>继承属性<span class="math-inline">\(C.false\)</span>是必须在<span class="math-inline">\(C\)</span>为假时执行的代码的开始处标号。</li>
+<li>综合属性<span class="math-inline">\(C.code\)</span>是一个中间代码序列，实现了表达式<span class="math-inline">\(C\)</span>，并根据<span class="math-inline">\(C\)</span>的值转跳到<span class="math-inline">\(C.true\)</span>或<span class="math-inline">\(C.false\)</span>。</li>
+</ul>
+<p>实现的SDD类似</p>
+<div class="math-display">\[
+\begin{align}
+S\to\textbf{while}(C)S_1\qquad&amp;L_1=new();\\
+&amp;L_2=new();\\
+&amp;S_1.next=L_1;\\
+&amp;C.false=S.next;\\
+&amp;C.true=L_2;\\
+&amp;S.code=\textbf{label}||L_1||C.code||\textbf{label}||L_2|||S_1.code
+\end{align}
+\]</div>
+<p>SDT类似</p>
+<div class="math-display">\[
+\begin{align}
+S\to\textbf{while}(&amp;\{L_1=new();L_2=new();C.false=S.next;C.true=L_2;\}\\
+C)&amp;\{S_1.next=L_1;\}\\
+S_1&amp;\{S.code=\textbf{label}||L_1||C.code||\textbf{label}||L_2||S_1.code\}
+\end{align}
+\]</div>
+</div>
+</div>
+<h3 id="5-4-6练习">5.4.6练习</h3>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>我们在5.4.2节中提到可能根据语法分析栈中的LR状态来推导出这个状态表示了什么文法符号。我们如何推导出这个信息？</p>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>改写下面的SDT：</p>
+<div class="math-display">\[
+A\to A\{a\}B|AB\{b\}|0\\
+B\to B\{c\}A|BA\{d\}|1
+\]</div>
+<p>使得基础文法变成非左递归的。这里，<span class="math-inline">\(a\)</span>、<span class="math-inline">\(b\)</span>、<span class="math-inline">\(c\)</span>和<span class="math-inline">\(d\)</span>是语义动作，<span class="math-inline">\(0\)</span>和<span class="math-inline">\(1\)</span>是终结符号。</p>
+<div class="math-display">\[
+A\to 0A&#39;\\
+A&#39;\to\{a\}BA&#39;|B\{b\}A&#39;|\epsilon\\
+B\to 1B&#39;\\
+B&#39;\to\{c\}AB&#39;|A\{d\}B&#39;|\epsilon
+\]</div>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>下面的SDT计算了一个由<span class="math-inline">\(0\)</span>和<span class="math-inline">\(1\)</span>组成的串的值。它把输入的符号串当作按照正二进制数来解释。</p>
+<div class="math-display">\[
+\begin{align}
+B\to&amp;B_10\{B.val=2\times B_1.val\}\\
+|&amp;B_1.1\{B.val=2\times B_1.val+1\}\\
+|&amp;1\{B.val=1\}
+\end{align}
+\]</div>
+<p>改写这个SDT，使得基础文法不再是左递归的，但仍然可以计算出整个输入串的相同的<span class="math-inline">\(B.val\)</span>的值。</p>
+<div class="math-display">\[
+\begin{aligned} B &amp;\to 1 \; \{ R.i = 1; \} \; R \; \{ B.val = R.s; \} \\
+R &amp;\to 0 \; \{ R_1.i = 2 \times R.i; \} \; R_1 \; \{ R.s = R_1.s; \} \\
+R &amp;\to 1 \; \{ R_1.i = 2 \times R.i + 1; \} \; R_1 \; \{ R.s = R_1.s; \} \\
+R &amp;\to \epsilon \; \{ R.s = R.i; \} \end{aligned}
+\]</div>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>为下面的产生式写出一个L属性SDD。这里的每个产生式表示一个常见的<span class="math-inline">\(C\)</span>语言中那样的控制流结构。你可能需要生成一个三地址语句来跳转到某个标号<span class="math-inline">\(L\)</span>，此时你可以生成语句<span class="math-inline">\(\textbf{goto}\ L\)</span>。</p>
+<ol>
+<li><span class="math-inline">\(S\to\textbf{if }(C)S_1\textbf{ else }S_2\)</span></li>
+<li><span class="math-inline">\(S\to\textbf{do }S_1\textbf{ while }(C)\)</span></li>
+<li><span class="math-inline">\(S\to&#39;\{&#39;L&#39;\}&#39;;L\to LS|\epsilon\)</span></li>
+</ol>
+<p>请注意，列表中的任何语句都可能包含一条从它的内部跳转到下一个语句的跳转指令，因此简单地为各个语句按顺序生成代码是不够的。</p>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>把在上个练习中得到的各个SDD转换成一个SDT。</p>
+</div>
+</div>
+<h2 id="5-5实现l属性的sdd">5.5实现L属性的SDD</h2>
+<h3 id="5-5-1在递归下降语法分析中进行翻译">5.5.1在递归下降语法分析中进行翻译</h3>
+<p>可以按照如下方法将一个语法分析器扩展成一个翻译器</p>
+<ol>
+<li>函数<span class="math-inline">\(A\)</span>的参数是非终结符<span class="math-inline">\(A\)</span>的继承属性</li>
+<li>函数<span class="math-inline">\(A\)</span>的返回值是非终结符<span class="math-inline">\(A\)</span>的综合属性集合。在函数内要进行语法分析并处理属性
+<ol>
+<li>决定用哪个产生式展开<span class="math-inline">\(A\)</span>。</li>
+<li>需要读入终结符时，在输入中检查这些符号是否出现。</li>
+<li>在局部变量中保存所有必要的属性值。</li>
+<li>调用对应于被选定非终结符的函数，并提供正确的参数。</li>
+</ol>
+</li>
+</ol>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<p>详见编译原理实验中所做的。</p>
+</div>
+</div>
+<h3 id="5-5-2边扫描边生成代码">5.5.2边扫描边生成代码</h3>
+<p>使用属性来构造代码并构造出很长的串，代价是很大的。通常在代码生成的时，执行一个SDT语义动作，逐步将各个代码片段加入到缓冲区或文件中。为了实现这个功能，下列要素必不可少：</p>
+<ol>
+<li>存在一个（或多个）非终结符的主属性。</li>
+<li>主属性是综合属性。</li>
+<li>对主属性求值规则保证：
+<ol>
+<li>主属性是将相关产生式体中的非终结符的主属性值连接起来得到的。</li>
+<li>各个非终结符的主属性值在连接运算中出现的顺序，和这些非终结符在产生式体中出现的顺序相同。</li>
+</ol>
+</li>
+</ol>
+<p>可以用<code>print</code>将各个元素打印出来，修改为边扫描边生成的函数。</p>
+<h3 id="5-5-3l属性的sdd和ll语法分析">5.5.3L属性的SDD和LL语法分析</h3>
+<p>假设一个L属性的SDD的基础文法是LL文法，且按照L属性定义的SDT一节将其转换为一个SDT，其语义动作被嵌入到各个产生式中。可以LL语法分析中完成翻译过程，需要扩展语法分析栈来存放语义动作和属性求值所需的某些数据项。</p>
+<p>额外保存<strong>动作记录（action-record）</strong>和<strong>综合记录（synthesize-record）</strong>，其中前者是即将执行的语义动作，而后者保存的是非终结符的综合属性。</p>
+<ul>
+<li>非终结符<span class="math-inline">\(A\)</span>的继承属性放在表示这个非终结符的栈记录中，对这些属性求值的代码通常在仅靠<span class="math-inline">\(A\)</span>的上面。</li>
+<li>非终结符<span class="math-inline">\(A\)</span>的综合属性单独的存放在仅靠<span class="math-inline">\(A\)</span>的下面。</li>
+</ul>
+<blockquote>
+<p>可以理解为如下图从左往右，从上至下依次执行指令。</p>
+</blockquote>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<p><img src="./pictures/image-20261129105803909.png" alt="image-20261129105803909" /></p>
+</div>
+</div>
+<h3 id="5-5-4l属性的sdd的自底向上语法分析">5.5.4L属性的SDD的自底向上语法分析</h3>
+<p>使用自底向上的方法来完成任何可以用自顶向下的方式完成翻译过程。更准确地说，给定一个LL文法为基础的L属性SDD，可以修改为LR语法分析为基础的SDD：</p>
+<ol>
+<li>按照L属性定义的SDT方法构造的SDT为起点，在各个非终结符之前计算其继承属性，并在产生式后端动作中计算综合属性。</li>
+<li>对每个内嵌的语义动作，向这个文法中引入一个标记非终结符来替换它。每个这样的位置都有一个不同的标记，任意标记<span class="math-inline">\(M\)</span>都有一个产生式<span class="math-inline">\(M\to\epsilon\)</span>。</li>
+<li>如果标记非终结符在某个产生式<span class="math-inline">\(A\to\alpha\{a\}\beta\)</span>中替换了语义动作<span class="math-inline">\(a\)</span>，对<span class="math-inline">\(a\)</span>进行修改得到<span class="math-inline">\(a&#39;\)</span>，且将<span class="math-inline">\(a&#39;\)</span>关联到<span class="math-inline">\(M\to\epsilon\)</span>上。这个动作<span class="math-inline">\(a&#39;\)</span>
+<ol>
+<li>将动作<span class="math-inline">\(a\)</span>需要的<span class="math-inline">\(A\)</span>或<span class="math-inline">\(\alpha\)</span>中符号的任何属性作为<span class="math-inline">\(M\)</span>的继承属性进行拷贝。</li>
+<li>按照<span class="math-inline">\(a\)</span>中的方法计算各个属性，但计算得到的属性作为<span class="math-inline">\(M\)</span>的综合属性。</li>
+</ol>
+</li>
+</ol>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<p>简单地说，假设有产生式<span class="math-inline">\(A\to BC\)</span>，继承属性<span class="math-inline">\(B.i\)</span>由<span class="math-inline">\(A.i\)</span>计算得到。则有SDT片段<span class="math-inline">\(A\to\{B.i=f(A.i);\}BC\)</span>。用上述规则修改SDT，将其修改为</p>
+<div class="math-display">\[
+A\to MBC\\
+M\to\{M.i=A.i;M.s=f(M.i);\}
+\]</div>
+<p>那么对于的while示例，可以改写为</p>
+<div class="math-display">\[
+S\to\textbf{while}(MC)NS_1\\
+M\to\epsilon\\
+N\to\epsilon
+\]</div>
+</div>
+</div>
+
+    </main>
+  </div>
+</body>
+</html>

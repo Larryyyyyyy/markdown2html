@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title></title>
+  <style>
+:root {
+  --bg: #ffffff;
+  --fg: #1f2328;
+  --muted: #59636e;
+  --border: #d0d7de;
+  --code-bg: #f6f8fa;
+  --accent: #0969da;
+  --tip-border: #1a7f37;
+  --tip-bg: #dafbe133;
+  --warn-border: #9a6700;
+  --warn-bg: #fff8c566;
+  --important-border: #8250df;
+  --important-bg: #fbefff66;
+  --caution-border: #cf222e;
+  --caution-bg: #ffebe966;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.7;
+  color: var(--fg);
+  background: var(--bg);
+}
+.layout {
+  display: flex;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  gap: 2.5rem;
+}
+.toc {
+  width: 240px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 1.5rem;
+  align-self: flex-start;
+  max-height: calc(100vh - 3rem);
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+  padding-right: 1rem;
+  font-size: 0.88rem;
+}
+.toc-title { font-weight: 600; margin-bottom: 0.6rem; color: var(--fg); }
+.toc ul { list-style: none; padding: 0; margin: 0; }
+.toc li { margin: 0.25rem 0; }
+.toc a { color: var(--muted); text-decoration: none; }
+.toc a:hover { color: var(--accent); }
+.toc-l2 { padding-left: 0.75rem; }
+.toc-l3 { padding-left: 1.5rem; }
+.toc-l4 { padding-left: 2.25rem; }
+.markdown-body { flex: 1; min-width: 0; }
+.markdown-body h1, .markdown-body h2 {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.3em;
+  margin-top: 1.8em;
+}
+.markdown-body h3 { margin-top: 1.4em; }
+.markdown-body p { margin: 0.8em 0; }
+.markdown-body blockquote {
+  margin: 1rem 0;
+  padding: 0.25rem 1rem;
+  color: var(--muted);
+  border-left: 4px solid var(--border);
+}
+.callout {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--accent);
+  border-radius: 6px;
+  background: var(--code-bg);
+}
+.callout-tip { border-left-color: var(--tip-border); background: var(--tip-bg); }
+.callout-warning { border-left-color: var(--warn-border); background: var(--warn-bg); }
+.callout-important { border-left-color: var(--important-border); background: var(--important-bg); }
+.callout-caution { border-left-color: var(--caution-border); background: var(--caution-bg); }
+.callout-title { font-weight: 700; margin-bottom: 0.4rem; }
+.callout-tip .callout-title { color: var(--tip-border); }
+.callout-warning .callout-title { color: var(--warn-border); }
+.callout-important .callout-title { color: var(--important-border); }
+.callout-caution .callout-title { color: var(--caution-border); }
+.callout-body > :first-child { margin-top: 0; }
+.callout-body > :last-child { margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid var(--border); padding: 0.5rem 0.75rem; }
+thead th { background: var(--code-bg); font-weight: 600; }
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  background: var(--code-bg);
+  padding: 0.15em 0.35em;
+  border-radius: 4px;
+}
+pre {
+  background: var(--code-bg);
+  padding: 1rem;
+  border-radius: 6px;
+  overflow-x: auto;
+}
+pre code { background: none; padding: 0; }
+img { max-width: 100%; height: auto; border-radius: 4px; }
+.math-display { overflow-x: auto; margin: 1rem 0; }
+@media (max-width: 860px) {
+  .layout { flex-direction: column; }
+  .toc { position: static; width: 100%; max-height: none; border-right: none; border-bottom: 1px solid var(--border); padding: 0 0 1rem; }
+}
+</style>
+  <script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['\\(', '\\)']],
+    displayMath: [['\\[', '\\]']],
+    processEscapes: false
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+  }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="toc"><div class="toc-title">目录</div><ul>
+  <li class="toc-l1"><a href="#3-词法分析">3.词法分析</a></li>
+  <li class="toc-l2"><a href="#3-1词法分析器的作用">3.1词法分析器的作用</a></li>
+  <li class="toc-l3"><a href="#3-1-1词法分析及语法分析">3.1.1词法分析及语法分析</a></li>
+  <li class="toc-l3"><a href="#3-1-2词法单元-模式和词素">3.1.2词法单元、模式和词素</a></li>
+  <li class="toc-l3"><a href="#3-1-3词法单元的属性">3.1.3词法单元的属性</a></li>
+  <li class="toc-l3"><a href="#3-1-4词法错误">3.1.4词法错误</a></li>
+  <li class="toc-l3"><a href="#3-1-5练习">3.1.5练习</a></li>
+  <li class="toc-l2"><a href="#3-2输入缓冲">3.2输入缓冲</a></li>
+  <li class="toc-l3"><a href="#3-2-1缓冲区对">3.2.1缓冲区对</a></li>
+  <li class="toc-l3"><a href="#3-2-2哨兵标记">3.2.2哨兵标记</a></li>
+  <li class="toc-l2"><a href="#3-3词法单元的规约">3.3词法单元的规约</a></li>
+  <li class="toc-l3"><a href="#3-3-1串和语言">3.3.1串和语言</a></li>
+  <li class="toc-l3"><a href="#3-3-2语言上的运算">3.3.2语言上的运算</a></li>
+  <li class="toc-l3"><a href="#3-3-3正则表达式">3.3.3正则表达式</a></li>
+  <li class="toc-l3"><a href="#3-3-4正则定义">3.3.4正则定义</a></li>
+  <li class="toc-l3"><a href="#3-3-5正则表达式的扩展">3.3.5正则表达式的扩展</a></li>
+  <li class="toc-l3"><a href="#3-3-6练习">3.3.6练习</a></li>
+  <li class="toc-l2"><a href="#3-4词法单元的识别">3.4词法单元的识别</a></li>
+  <li class="toc-l3"><a href="#3-4-1状态转换图">3.4.1状态转换图</a></li>
+  <li class="toc-l3"><a href="#3-4-2保留字和标识符的识别">3.4.2保留字和标识符的识别</a></li>
+  <li class="toc-l3"><a href="#3-4-3完成我们的例子">3.4.3完成我们的例子</a></li>
+  <li class="toc-l3"><a href="#3-4-4基于状态转换图的词法分析器的体系结构">3.4.4基于状态转换图的词法分析器的体系结构</a></li>
+  <li class="toc-l3"><a href="#3-4-5练习">3.4.5练习</a></li>
+  <li class="toc-l2"><a href="#3-5词法分析器生成工具lex">3.5词法分析器生成工具Lex</a></li>
+  <li class="toc-l3"><a href="#3-5-1lex的使用">3.5.1Lex的使用</a></li>
+  <li class="toc-l3"><a href="#3-5-2lex程序的结构">3.5.2Lex程序的结构</a></li>
+  <li class="toc-l3"><a href="#3-5-3lex中的冲突解决">3.5.3Lex中的冲突解决</a></li>
+  <li class="toc-l3"><a href="#3-5-4向前看运算符">3.5.4向前看运算符</a></li>
+  <li class="toc-l3"><a href="#3-5-5练习">3.5.5练习</a></li>
+  <li class="toc-l2"><a href="#3-6有穷自动机">3.6有穷自动机</a></li>
+  <li class="toc-l3"><a href="#3-6-1非确定有穷自动机">3.6.1非确定有穷自动机</a></li>
+  <li class="toc-l3"><a href="#3-6-2转换表">3.6.2转换表</a></li>
+  <li class="toc-l3"><a href="#3-6-3自动机中输入字符串的接受">3.6.3自动机中输入字符串的接受</a></li>
+  <li class="toc-l3"><a href="#3-6-4确定的有穷自动机">3.6.4确定的有穷自动机</a></li>
+  <li class="toc-l3"><a href="#3-6-5练习">3.6.5练习</a></li>
+  <li class="toc-l2"><a href="#3-7从正则表达式到自动机">3.7从正则表达式到自动机</a></li>
+  <li class="toc-l3"><a href="#3-7-1从nfa到dfa的转换">3.7.1从NFA到DFA的转换</a></li>
+  <li class="toc-l3"><a href="#3-7-2nfa的模拟">3.7.2NFA的模拟</a></li>
+  <li class="toc-l3"><a href="#3-7-3nfa模拟的效率">3.7.3NFA模拟的效率</a></li>
+  <li class="toc-l3"><a href="#3-7-4从正则表达式构造nfa">3.7.4从正则表达式构造NFA</a></li>
+  <li class="toc-l3"><a href="#3-7-5字符串处理算法的效率">3.7.5字符串处理算法的效率</a></li>
+  <li class="toc-l3"><a href="#3-7-6练习">3.7.6练习</a></li>
+  <li class="toc-l2"><a href="#3-8词法分析器生成工具的设计">3.8词法分析器生成工具的设计</a></li>
+  <li class="toc-l3"><a href="#3-8-1生成的词法分析器的结构">3.8.1生成的词法分析器的结构</a></li>
+  <li class="toc-l3"><a href="#3-8-2基于nfa的模式匹配">3.8.2基于NFA的模式匹配</a></li>
+  <li class="toc-l3"><a href="#3-8-3词法分析器使用的dfa">3.8.3词法分析器使用的DFA</a></li>
+  <li class="toc-l3"><a href="#3-8-4实现向前看运算符">3.8.4实现向前看运算符</a></li>
+  <li class="toc-l3"><a href="#3-8-5练习">3.8.5练习</a></li>
+  <li class="toc-l2"><a href="#3-9基于dfa的模式匹配器的优化">3.9基于DFA的模式匹配器的优化</a></li>
+  <li class="toc-l3"><a href="#3-9-1nfa的重要状态">3.9.1NFA的重要状态</a></li>
+  <li class="toc-l3"><a href="#3-9-2根据抽象语法树计算得到的函数">3.9.2根据抽象语法树计算得到的函数</a></li>
+  <li class="toc-l3"><a href="#3-9-9练习">3.9.9练习</a></li>
+</ul></aside>
+
+    <main class="markdown-body">
+<h1 id="3-词法分析">3.词法分析</h1>
+<p>自动生成一个词法分析器：向一个<strong>词法分析器生成工具（lexical-analyzer generator）</strong>描述出词素的模式，然后将这些模式编译为具有词法分析器功能的代码。</p>
+<p>在介绍之前，我们先介绍<strong>正则表达式</strong>。</p>
+<p>对正则表达式进行转换：首先转换为<strong>不确定有穷自动机</strong>，然后再转换为<strong>确定有穷自动机</strong>。后两种表示方法可以作为一个<strong>驱动程序</strong>的输入。驱动程序就是一段模拟这些自动机的代码，它使用这些自动机来确定下一个词法单元。这个驱动程序以及对自动机的规约形成了词法分析器的核心部分。</p>
+<h2 id="3-1词法分析器的作用">3.1词法分析器的作用</h2>
+<p>主要任务是<strong>读入源程序的输入字符</strong>、<strong>将它们组成词素</strong>，<strong>生成并输出一个词法单元序列</strong>，每个词法单元对应于一个词素。</p>
+<p>词法分析器通常还要和<strong>符号表</strong>进行交互。当词法分析器发现了一个标识符的词素时，它要将这个词素添加到符号表中。</p>
+<p>在某些情况下，词法分析器会从符号表中读取有关标识符种类的信息，以确定向语法分析器传送哪个词法单元。</p>
+<p><img src="./pictures/image-20260918141630654.png" alt="image-20260918141630654" /></p>
+<p>词法分析器还会完成一些识别词素之外的其他任务</p>
+<ol>
+<li>过滤掉源程序中的注释和空白。</li>
+<li>将编译器生成的错误消息与源程序的位置联系起来</li>
+</ol>
+<blockquote>
+<p>例如，词法分析器可以负责记录遇到的换行符的个数，以便给每个出错消息赋予一个行号。</p>
+<p>词法分析器会建立源程序的一个拷贝，并将出错消息插入到适当位置。</p>
+<p>如果源程序使用了一  个宏预处理器，则宏的扩展也可以由词法分析器完成。</p>
+</blockquote>
+<p>通常，词法分析器有两个级联的处理阶段：</p>
+<ol>
+<li><strong>扫描阶段</strong>负责完成一些不需要生成词法单元的简单处理。</li>
+<li><strong>词法分析阶段</strong>处理扫描阶段的输出并生成词法单元。</li>
+</ol>
+<h3 id="3-1-1词法分析及语法分析">3.1.1词法分析及语法分析</h3>
+<p>在编译哲学上，这种设计可以：</p>
+<ol>
+<li><strong>简化编译器的设计</strong>。</li>
+<li><strong>提高编译器的效率</strong>：可以使用专门的用于读取输入字符的缓冲技术来显著提高编译器的速度。</li>
+<li><strong>增强编译器的可移植性</strong>：输入设备相关的特殊性可以被限制在词法分析器中。</li>
+</ol>
+<h3 id="3-1-2词法单元-模式和词素">3.1.2词法单元、模式和词素</h3>
+<ul>
+<li>
+<p><strong>词法单元</strong>由一个词法单元名和一个可选的属性值组成。</p>
+<p>词法单元名是一个表示某种词法单位的抽象符号，是由语法分析器处理的输入符号。</p>
+</li>
+<li>
+<p><strong>模式</strong>描述了一个词法单元的词素可能具有的形式。</p>
+</li>
+<li>
+<p><strong>词素</strong>是源程序中的一个字符序列，它和某个词法单元的模式匹配，被词法分析器识别为该词法单元的一个实例。</p>
+</li>
+</ul>
+<blockquote>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>词法单元</th>
+<th>非正式描述</th>
+<th>词素示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>if</strong></td>
+<td>字符<code>i</code>，<code>f</code></td>
+<td><code>if</code></td>
+</tr>
+<tr>
+<td><strong>else</strong></td>
+<td>字符<code>e</code>，<code>l</code>，<code>s</code>，<code>e</code></td>
+<td><code>else</code></td>
+</tr>
+<tr>
+<td><strong>comparison</strong></td>
+<td><code>&lt;</code>或<code>&gt;</code>或<code>&lt;=</code>或<code>&gt;=</code>或<code>==</code>或<code>!=</code></td>
+<td><code>&lt;=</code>，<code>!=</code></td>
+</tr>
+<tr>
+<td><strong>id</strong></td>
+<td>字母开头的字母/数字串</td>
+<td><code>pi</code>，<code>score</code>，<code>D2</code></td>
+</tr>
+<tr>
+<td><strong>number</strong></td>
+<td>任何数字常量</td>
+<td><code>114.514</code></td>
+</tr>
+<tr>
+<td><strong>literal</strong></td>
+<td>在两个<code>&quot;</code>之间，除<code>&quot;</code>以外的任何字符</td>
+<td><code>&quot;core dumped&quot;</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</blockquote>
+<h3 id="3-1-3词法单元的属性">3.1.3词法单元的属性</h3>
+<p>如果多个词素可以和一个模式匹配，那么词法分析器必须向编译器的后续阶段提供有关被匹配词素的附加信息。</p>
+<p>在很多情况下，词法分析器除了返回一个<strong>词法单元名字</strong>，还会返回一个描述该<strong>词法单元的词素</strong>的属性值。</p>
+<blockquote>
+<p>一个标识符的属性值是一个指向符号表中该标识符对应条目的指针。</p>
+</blockquote>
+<div class="callout callout-note">
+<div class="callout-title">Note</div>
+<div class="callout-body">
+<p>在某些程序设计语言中，要判断是否识别到一个和某词法单元匹配的词素并不是一件轻而易举的事。</p>
+<p>Fortran 90中空格是被忽略的，在语句<code>DO 5 I = 1.25</code>和<code>DO 5 I = 1, 25</code>中，看到<code>.</code>或<code>,</code>之前，不能确定词素。</p>
+<p>第一条语句中<code>DO5I</code>是第一个词素，而第二条语句是一个循环语句，第一个词素是<code>DO</code>。</p>
+</div>
+</div>
+<blockquote>
+<p>Fortran语句</p>
+<pre><code class="language-fortran">E = M * C ** 2
+</code></pre>
+<p>中的词法单元名字和相关的属性值可写成如下的名字-属性对序列：</p>
+<div class="math-display">\[
+\begin{align}
+&amp;&lt;\textbf{id},\text{指向符号表中E的条目的指针&gt;}\\
+&amp;&lt;\textbf{assign\_op}&gt;\\
+&amp;&lt;\textbf{id},\text{指向符号表中M的条目的指针&gt;}\\
+&amp;&lt;\textbf{mult\_op}&gt;\\
+&amp;&lt;\textbf{id},\text{指向符号表中C的条目的指针&gt;}\\
+&amp;&lt;\textbf{exp\_op}&gt;\\
+&amp;&lt;\textbf{number},\text{整数值2}&gt;
+\end{align}
+\]</div>
+<p>在这个例子中，词法单元<strong>number</strong>有一个整数属性值。在实践中，编译器将保存一个代表该常量的字符串，并将一个指向该字符串的指针作为<strong>number</strong>的属性值。</p>
+</blockquote>
+<h3 id="3-1-4词法错误">3.1.4词法错误</h3>
+<p>假设词法分析器遇到</p>
+<pre><code class="language-c">fi (a == f(x)) {
+    
+}
+</code></pre>
+<p>如果<code>fi</code>是标识符<strong>id</strong>的一个合法词素，词法分析器向语法分析器返回这个<strong>id</strong>词法单元。让其它阶段处理。</p>
+<p>如果不是，最简单的错误恢复策略是<strong>恐慌模式恢复</strong>。即从剩余的输入中不断删除字符，直到词法分析器能够在剩余输入的开头发现一个正确的词法单元为止。</p>
+<p>可能采取的其他错误恢复动作包括：</p>
+<ol>
+<li>从剩余的输入中删除一个字符。</li>
+<li>向剩余的输入中插入一个遗漏的字符。</li>
+<li>用一个字符来替换另一个字符。</li>
+<li>交换两个相邻的字符。</li>
+</ol>
+<blockquote>
+<p>另外一种更加通用的改正策略是计算出最少需要多少次变换才能够把一个源程序转换成为一个只包含合法词素的程序。但是在实践中发现这种方法的代价太高，不值得使用。</p>
+</blockquote>
+<h3 id="3-1-5练习">3.1.5练习</h3>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>将C++程序</p>
+<pre><code class="language-c++">float limitedSquare(x){float x;
+    /* returns x-squared, but never more than 100 */
+    return (x&lt;=-10.0||x&gt;=10.0)?100:x*x;
+}
+</code></pre>
+<p>划分成正确的词素序列。哪些词素应该有相关联的词法值？应该具有什么值？</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>词法单元</th>
+<th>词素</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>keyword</strong></td>
+<td><code>float</code></td>
+</tr>
+<tr>
+<td><strong>identifier</strong></td>
+<td><code>limitedSquare</code></td>
+</tr>
+<tr>
+<td><strong>punctuator</strong></td>
+<td><code>(</code></td>
+</tr>
+<tr>
+<td><strong>identifier</strong></td>
+<td><code>x</code></td>
+</tr>
+<tr>
+<td><strong>punctuator</strong></td>
+<td><code>)</code></td>
+</tr>
+<tr>
+<td><strong>punctuator</strong></td>
+<td><code>{</code></td>
+</tr>
+<tr>
+<td><strong>keyword</strong></td>
+<td><code>float</code></td>
+</tr>
+<tr>
+<td><strong>identifier</strong></td>
+<td><code>x</code></td>
+</tr>
+<tr>
+<td><strong>punctuator</strong></td>
+<td><code>;</code></td>
+</tr>
+<tr>
+<td>-</td>
+<td>注释部分</td>
+</tr>
+<tr>
+<td><strong>keyword</strong></td>
+<td><code>return</code></td>
+</tr>
+<tr>
+<td><strong>punctuator</strong></td>
+<td><code>(</code></td>
+</tr>
+<tr>
+<td><strong>identifier</strong></td>
+<td><code>x</code></td>
+</tr>
+<tr>
+<td><strong>operator</strong></td>
+<td><code>&lt;=</code></td>
+</tr>
+<tr>
+<td><strong>operator</strong></td>
+<td><code>-</code></td>
+</tr>
+<tr>
+<td><strong>float constant</strong></td>
+<td><code>10.0</code></td>
+</tr>
+<tr>
+<td><strong>operator</strong></td>
+<td><code>||</code></td>
+</tr>
+<tr>
+<td><strong>identifier</strong></td>
+<td><code>x</code></td>
+</tr>
+<tr>
+<td><strong>operator</strong></td>
+<td><code>&gt;=</code></td>
+</tr>
+<tr>
+<td><strong>float constant</strong></td>
+<td><code>10.0</code></td>
+</tr>
+<tr>
+<td><strong>punctuator</strong></td>
+<td><code>)</code></td>
+</tr>
+<tr>
+<td><strong>operator</strong></td>
+<td><code>?</code></td>
+</tr>
+<tr>
+<td><strong>integer constant</strong></td>
+<td><code>100</code></td>
+</tr>
+<tr>
+<td><strong>operator</strong></td>
+<td><code>:</code></td>
+</tr>
+<tr>
+<td><strong>identifier</strong></td>
+<td><code>x</code></td>
+</tr>
+<tr>
+<td><strong>operator</strong></td>
+<td><code>*</code></td>
+</tr>
+<tr>
+<td><strong>identifier</strong></td>
+<td><code>x</code></td>
+</tr>
+<tr>
+<td><strong>punctuator</strong></td>
+<td><code>;</code></td>
+</tr>
+<tr>
+<td><strong>punctuator</strong></td>
+<td><code>}</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>像HTML或XML之类的标记语言不同于传统的程序设计语言，它们要么包含有很多标点符号（标记），如HTML，要么使用由用户自定义的标记集合，如XML。而且标记还可以带有参数。请指岀如何把如下的HTML文档</p>
+<pre><code class="language-html">Here is a photo of &lt;B&gt;my house&lt;/B&gt;;
+&lt;P&gt;&lt;IMG SRC = &quot;house.gif&quot;&gt;&lt;BR&gt;
+See &lt;A HREF = &quot;morePix.html&quot;&gt;More Pictures&lt;/A&gt; if you
+liked that one.&lt;P&gt;
+</code></pre>
+<p>划分成适当的词素序列。哪些词素应该具有相关联的词法值？应该具有什么样的值？</p>
+</div>
+</div>
+<h2 id="3-2输入缓冲">3.2输入缓冲</h2>
+<p>源程序读入虽然简单，却很重要。</p>
+<p>由于我们常常需要查看一个词素之后的若干字符才能够确定是否找到了正确的词素，因此这个任务变得有些困难。</p>
+<p>我们将介绍一种双缓冲区方案，能够安全地处理向前看多个符号的问题。然后我们将考虑一种改进方法，使用<strong>哨兵标记</strong>来节约用于检査缓冲区末端的时间。</p>
+<h3 id="3-2-1缓冲区对">3.2.1缓冲区对</h3>
+<p><img src="./pictures/image-20260918190500575.png" alt="image-20260918190500575" /></p>
+<p>每个缓冲区的容量都是<span class="math-inline">\(N\)</span>个字符，通常<span class="math-inline">\(N\)</span>是一个磁盘块的大小。读取命令一次将<span class="math-inline">\(N\)</span>个字符读入到缓冲区中。如果剩余字符不足<span class="math-inline">\(N\)</span>个，那么就会由<code>EOF</code>来标记源文件的结束。</p>
+<p>程序为输入维护了两个指针:</p>
+<ol>
+<li><code>lexemeBegin</code>指针：该指针指向当前词素的开始处。当前我们正试图确定这个词素的结尾。</li>
+<li><code>forward</code>指针：它一直向前扫描，直到发现某个模式被匹配为止。</li>
+</ol>
+<p>一旦确定了下一个词素，<code>forward</code>指针将指向该词素结尾的字符。这么做是要求我们检査是否已经到达某个缓冲区的末尾。</p>
+<blockquote>
+<p>书本这儿讲的不太明确：文字意思应该是当前匹配完的词素没跨过缓冲区，而下一个词素可能跨过缓冲区。</p>
+</blockquote>
+<h3 id="3-2-2哨兵标记">3.2.2哨兵标记</h3>
+<p>上一节的方案，每次前移<code>forward</code>都必须检查是否到达缓冲区末尾。</p>
+<p>每读入一个字符，我们需要做两次测试：</p>
+<ol>
+<li>检査是否到达缓冲区的末尾。</li>
+<li>确定读入的字符是什么。</li>
+</ol>
+<p>扩展每个缓冲区，使它们在末尾包含一个<strong>哨兵（sentinel）</strong>字符，就可以把对缓冲区末端的测试和对当前字符的测试合二为一。</p>
+<p><img src="./pictures/image-20260918191930864.png" alt="image-20260918191930864" /></p>
+<p>下面伪代码描述这个做法：</p>
+<pre><code class="language-c++">switch(*forward++) {
+    case eof:
+        if(forward在第一个缓冲区末尾) {
+            装载第二个缓冲区;
+            forward = 第二个缓冲区的开头;
+        }
+        else if(forward在第二个缓冲区末尾) {
+            装载第一个缓冲区;
+            forward = 第一个缓冲区的开头;
+        }
+        else /*缓冲区内部的 eof 标记输入结束 */
+            终止词法分析
+        break;
+    其他字符的情况
+}
+</code></pre>
+<h2 id="3-3词法单元的规约">3.3词法单元的规约</h2>
+<p>正则表达式可以高效地描述在处理词法单元时要用到的模式类型。</p>
+<div class="callout callout-note">
+<div class="callout-title">Note</div>
+<div class="callout-body">
+<p>在大多数现代程序设计语言中，词素很短，向前看一到两个字符就能够确定一个词素，所以数千字节大小的缓冲区就已经足够了。但是如果字符串包含很多行，那么我们就有可能面临单个词素的长度超过<span class="math-inline">\(N\)</span>的情况。我们可以把它们看作不同组成部分的连接，每个组成部分对应于该字符串的一行。</p>
+<p>当需要向前看任意多个字符时，就会出现一个更加严重的问题：</p>
+<p>像PL/I这样的语言没有将关键字作为保留字来处理，可以使用一个和某个关键字同名的标识符。做法上可以把这样的关键字当作一个二义性的标识符，由语法分析器来解决这个问题。后者需要在符号表中查询有关信息。</p>
+</div>
+</div>
+<h3 id="3-3-1串和语言">3.3.1串和语言</h3>
+<p><strong>字母表（alphabet）</strong>是一个有限的符号集合。符号的典型例子包括字母、数位和标点符号。集合<span class="math-inline">\(\{0,1\}\)</span>是<strong>二进制字母表（binary alphabet）</strong>。</p>
+<p>ASCII和Unicode是字母表的两个重要例子。</p>
+<p>字母表上的一个<strong>串（string）</strong>是该字母表中符号的一个有穷序列。<span class="math-inline">\(|s|\)</span>表示串<span class="math-inline">\(s\)</span>的长度。<strong>空串（empty string）</strong>是长度为<span class="math-inline">\(0\)</span>的串，用<span class="math-inline">\(\epsilon\)</span>表示。</p>
+<h3 id="3-3-2语言上的运算">3.3.2语言上的运算</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>运算</th>
+<th>定义和表示</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">\(L\)</span>和<span class="math-inline">\(M\)</span>的并</td>
+<td><span class="math-inline">\(L\cup M=\{s|s\in L\or s\in M\}\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(L\)</span>和<span class="math-inline">\(M\)</span>的连接</td>
+<td><span class="math-inline">\(LM=\{st|s\in L\land t\in M\}\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(L\)</span>的Kleene闭包</td>
+<td><span class="math-inline">\(L^*=\bigcup_{i=0}^\infty L^i\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(L\)</span>的正闭包</td>
+<td><span class="math-inline">\(L^+=\bigcup_{i=1}^\infty L^i\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="3-3-3正则表达式">3.3.3正则表达式</h3>
+<p>如下两个规则构成了<strong>归纳基础：</strong></p>
+<ol>
+<li><span class="math-inline">\(\epsilon\)</span>是一个正则表达式，<span class="math-inline">\(L(\epsilon)=\{\epsilon\}\)</span>，即该语言只包含空串。</li>
+<li>如果<span class="math-inline">\(a\)</span>是<span class="math-inline">\(\Sigma\)</span>上的一个符号，那么<span class="math-inline">\(\textbf{a}\)</span>是一个正则表达式，并且<span class="math-inline">\(L(\textbf{a})=\{a\}\)</span>。也就是说，这个语言仅包含一个长度为<span class="math-inline">\(1\)</span>的符号串<span class="math-inline">\(a\)</span>。</li>
+</ol>
+<p><strong>归纳步骤：</strong>假定<span class="math-inline">\(r\)</span>和<span class="math-inline">\(s\)</span>都是正则表达式，分别表示语言<span class="math-inline">\(L(r)\)</span>和<span class="math-inline">\(L(s)\)</span>，那么：</p>
+<ol>
+<li><span class="math-inline">\((r)|(s)\)</span>是一个正则表达式，表示语言<span class="math-inline">\(L(r)\cup L(s)\)</span>。</li>
+<li><span class="math-inline">\((r)(s)\)</span>是一个正则表达式，表示语言<span class="math-inline">\(L(r)L(s)\)</span>。</li>
+<li><span class="math-inline">\((r)^*\)</span>是一个正则表达式，表示语言<span class="math-inline">\((L(r))^*\)</span>。</li>
+<li><span class="math-inline">\((r)\)</span>是一个正则表达式，表示语言<span class="math-inline">\(L(r)\)</span>。</li>
+</ol>
+<p><strong>约定：</strong></p>
+<ol>
+<li><span class="math-inline">\(^*\)</span>和<span class="math-inline">\(^+\)</span>具有最高的优先级，并且是左结合的。</li>
+<li>连接具有次高的优先级，它也是左结合的。</li>
+<li><span class="math-inline">\(|\)</span>的优先级最低，并且也是左结合的。</li>
+</ol>
+<p>可以用一个正则表达式定义的语言叫做<strong>正则集合（regular set）</strong>。如果两个正则表达式<span class="math-inline">\(r\)</span>和<span class="math-inline">\(s\)</span>表示同样的语言，则称<span class="math-inline">\(r\)</span>和<span class="math-inline">\(s\)</span><strong>等价（equivalent）</strong>，记作<span class="math-inline">\(r=s\)</span>。</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>定律</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">\(r|s=s|r\)</span></td>
+<td><span class="math-inline">\(|\)</span>是可以交换的</td>
+</tr>
+<tr>
+<td><span class="math-inline">\(r|(s|t)=(r|s)|t\)</span></td>
+<td><span class="math-inline">\(|\)</span>是可结合的</td>
+</tr>
+<tr>
+<td><span class="math-inline">\(r(st)=(rs)t\)</span></td>
+<td>连接是可结合的</td>
+</tr>
+<tr>
+<td><span class="math-inline">\(r(s|t)=rs|rt;(s|t)r=sr|tr\)</span></td>
+<td>连接对<span class="math-inline">\(|\)</span>是可分配的</td>
+</tr>
+<tr>
+<td><span class="math-inline">\(\epsilon r=r\epsilon=r\)</span></td>
+<td><span class="math-inline">\(\epsilon\)</span>是连接的单位元</td>
+</tr>
+<tr>
+<td><span class="math-inline">\(r^*=(r|\epsilon)^*\)</span></td>
+<td>闭包中一定包含<span class="math-inline">\(\epsilon\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(r^{**}=r^*\)</span></td>
+<td><span class="math-inline">\(^*\)</span>具有幕等性</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="3-3-4正则定义">3.3.4正则定义</h3>
+<p>如果<span class="math-inline">\(\Sigma\)</span>是基本符号的集合，那么一个<strong>正则定义（regular definition）</strong>是具有如下形式的定义序列：</p>
+<div class="math-display">\[
+d_1\to r_1\\
+d_2\to r_2\\
+\dots\\
+d_n\to r_n
+\]</div>
+<p>其中：</p>
+<ul>
+<li>每个<span class="math-inline">\(d_i\)</span>都是一个新符号，它们都不在<span class="math-inline">\(\Sigma\)</span>中，并且各不相同。</li>
+<li>每个<span class="math-inline">\(r_i\)</span>是字母表<span class="math-inline">\(\Sigma\bigcup\{d_1,d_2,\dots,d_{i-1}\}\)</span>上的正则表达式。</li>
+</ul>
+<blockquote>
+<p>C语言中对变量名的正则定义：</p>
+<div class="math-display">\[
+\begin{align}
+letter\_&amp;\to A|B|\dots|Z|a|b|\dots|z|\_\\
+digit&amp;\to0|1|\dots|9\\
+id&amp;\to letter\_(letter\_|digit)^*
+\end{align}
+\]</div>
+<p>整型或浮点型无符号数的正则定义：</p>
+<div class="math-display">\[
+\begin{align}
+digit&amp;\to0|1|\dots|9\\
+digits&amp;\to digit\ digit^*\\
+optionalFraction&amp;\to .\ digits|\epsilon\\
+optionalExponent&amp;\to (E(+|-|\epsilon)digits)|\epsilon\\
+number&amp;\to digits\ optionalFraction\ optionalExponent
+\end{align}
+\]</div>
+</blockquote>
+<h3 id="3-3-5正则表达式的扩展">3.3.5正则表达式的扩展</h3>
+<p>如果<span class="math-inline">\(r\)</span>是一个正则表达式：</p>
+<ol>
+<li><span class="math-inline">\(r?\)</span>等价于<span class="math-inline">\(r|\epsilon\)</span>，<span class="math-inline">\(L(r?)=L(r)\cup\{\epsilon\}\)</span>，<span class="math-inline">\(?\)</span>与<span class="math-inline">\(*\)</span>同样优先级和结合性。</li>
+<li><span class="math-inline">\(a_1|a_2|\dots|a_n\)</span>可以缩写为<span class="math-inline">\([a_1a_2\dots a_n]\)</span>，如果逻辑上连续，还可以写为<span class="math-inline">\([a_1-a_n]\)</span>。</li>
+</ol>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>表达式</th>
+<th>匹配</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">\(c\)</span></td>
+<td>单个非运算符字符<span class="math-inline">\(c\)</span></td>
+<td><span class="math-inline">\(a\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(\backslash c\)</span></td>
+<td>字符<span class="math-inline">\(c\)</span>的字面值</td>
+<td><span class="math-inline">\(\backslash *\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(&quot;s&quot;\)</span></td>
+<td>串<span class="math-inline">\(s\)</span>的字面值</td>
+<td><span class="math-inline">\(&quot;**&quot;\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(.\)</span></td>
+<td>除换行符以外的任何字符</td>
+<td><span class="math-inline">\(a.*b\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(\textasciicircum\)</span></td>
+<td>一行的开始</td>
+<td><span class="math-inline">\(\textasciicircum abc\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(\$\)</span></td>
+<td>行的结尾</td>
+<td><span class="math-inline">\(abc\$\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\([s]\)</span></td>
+<td>字符串<span class="math-inline">\(s\)</span>中的任何一个字符</td>
+<td><span class="math-inline">\([abc]\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\([\textasciicircum s]\)</span></td>
+<td>不在串<span class="math-inline">\(s\)</span>中的任何一个字符</td>
+<td><span class="math-inline">\([\textasciicircum abc]\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(r^*\)</span></td>
+<td>和<span class="math-inline">\(r\)</span>匹配的零个或多个串连接成的串</td>
+<td><span class="math-inline">\(a^*\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(r^+\)</span></td>
+<td>和<span class="math-inline">\(r\)</span>匹配的一个或多个串连接成的串</td>
+<td><span class="math-inline">\(a^+\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(r?\)</span></td>
+<td>零个或一个<span class="math-inline">\(r\)</span></td>
+<td><span class="math-inline">\(a?\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(r\{m,n\}\)</span></td>
+<td>最少<span class="math-inline">\(m\)</span>个，最多<span class="math-inline">\(n\)</span>个<span class="math-inline">\(r\)</span>的重复出现</td>
+<td><span class="math-inline">\(a\{1,5\}\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(r_1r_2\)</span></td>
+<td><span class="math-inline">\(r_1\)</span>后加上<span class="math-inline">\(r_2\)</span></td>
+<td><span class="math-inline">\(ab\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(r_1|r_2\)</span></td>
+<td><span class="math-inline">\(r_1\)</span>或<span class="math-inline">\(r_2\)</span></td>
+<td><span class="math-inline">\(a|b\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\((r)\)</span></td>
+<td>与<span class="math-inline">\(r\)</span>相同</td>
+<td><span class="math-inline">\((a|b)\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(r_1/r_2\)</span></td>
+<td>后面跟有<span class="math-inline">\(r_2\)</span>时的<span class="math-inline">\(r_1\)</span></td>
+<td><span class="math-inline">\(abc/123\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="3-3-6练习">3.3.6练习</h3>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>对于下列各个语言，査询语言使用手册以确定：</p>
+<ol>
+<li>形成各语言的输入字母表的字符集分别是什么（不包括字符串或注释）？</li>
+<li>各语言的数字常量的词法形式是什么？</li>
+<li>各语言的标识符的词法形式是什么？</li>
+</ol>
+<p>C、C++、C#、Fortran、Java、Lisp、SQL。</p>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>试描述下列正则表达式定义的语言：</p>
+<ol>
+<li><span class="math-inline">\(a(a|b)^*a\)</span></li>
+<li><span class="math-inline">\(((\epsilon|a)b^*)^*\)</span></li>
+<li><span class="math-inline">\((a|b)^*a(a|b)(a|b)\)</span></li>
+<li><span class="math-inline">\(a^*ba^*ba^*ba^*\)</span></li>
+<li><span class="math-inline">\((aa|bb)^*((ab|ba)(aa|bb)^*(ab|ba)(aa|bb)^*)^*\)</span></li>
+</ol>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>试说明在一个长度为<span class="math-inline">\(n\)</span>的字符串中，分别有多少个</p>
+<ol>
+<li>前缀</li>
+<li>后缀</li>
+<li>真前缀</li>
+<li>字串</li>
+<li>子序列</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>如何用正则表达式来表示大小写不敏感的语言中的关键字。给出关键字<code>select</code>的表达式，以说明你的思想。</p>
+<p><span class="math-inline">\([sS][eE][lL][eE][cC][tT]\)</span></p>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>试写出下列语言的正则定义：</p>
+<ol>
+<li>
+<p>包含5个元音的所有小写字母串，这些串中的元音按顺序出现。</p>
+</li>
+<li>
+<p>所有由按词典递增序排列的小写字母组成的串。</p>
+</li>
+<li>
+<p>注释，即<code>/*</code>和<code>*/</code>之间的串，且串中没有不在双引号<code>&quot;</code>中的<code>*/</code>。</p>
+<div class="math-display">\[
+\begin{aligned}
+\text{string}&amp;\to &quot;[\textasciicircum&quot;]^*&quot;\\
+\text{non\_star\_quote}&amp;\to[\textasciicircum&quot;*]\\
+\text{safe\_stars}&amp;\to\backslash*+ ([\textasciicircum&quot;/*]\mid\text{string})\\
+\text{elem}&amp;\to\text{non\_star\_quote}\mid\text{string}\mid\text{safe\_stars}\\
+\text{comment}&amp;\to/\backslash*\text{elem}^*\backslash*+/
+\end{aligned}
+\]</div>
+</li>
+<li>
+<p>所有不重复的数位组成的串。</p>
+</li>
+<li>
+<p>所有最多只有一个重复数位的串。</p>
+</li>
+<li>
+<p>所有由偶数个<span class="math-inline">\(a\)</span>和奇数个<span class="math-inline">\(b\)</span>构成的串。</p>
+<div class="math-display">\[
+\begin{align}
+\text{even\_ab}&amp;\to aa|bb\\
+\text{odd\_ab}&amp;\to ab|ba\\
+\text{base\_even}&amp;\to(\text{even\_ab|}\text{odd\_ab even\_ab}^*\text{ odd\_ab})^*\\
+\text{switch\_b}&amp;\to b|\text{odd\_ab even\_ab}^*\ a\\
+\text{target\_lang}&amp;\to\text{base\_even switch\_b}
+\end{align}
+\]</div>
+</li>
+<li>
+<p>以非正式方式表示的国际象棋的步法的集合，如<code>p-k4</code>或<code>kbp x qn</code>。</p>
+</li>
+<li>
+<p>所有由<span class="math-inline">\(a\)</span>和<span class="math-inline">\(b\)</span>组成且不含子串<span class="math-inline">\(abb\)</span>的串。</p>
+<div class="math-display">\[
+\begin{align}
+\text{prefix\_b}&amp;\to b^*\\
+\text{unit}&amp;\to a|ab\\
+\text{no\_sub\_abb}&amp;\to\text{prefix\_b unit}^*
+\end{align}
+\]</div>
+</li>
+<li>
+<p>所有由<span class="math-inline">\(a\)</span>和<span class="math-inline">\(b\)</span>组成且不含子序列<span class="math-inline">\(abb\)</span>的串。</p>
+<div class="math-display">\[
+\begin{align}
+\text{leading\_b}&amp;\to b^*\\
+\text{a\_group}&amp;\to a^*\\
+\text{opt\_b}&amp;\to b|\epsilon\\
+\text{no\_subseq\_abb}&amp;\to \text{leading\_b a\_group opt\_b a\_group}
+\end{align}
+\]</div>
+</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>为下列的字符集合写出对应的字符类。</p>
+<ol>
+<li>英文字母的前10个字母，包括大写和小写。</li>
+<li>所有小写的辅音字母的集合。</li>
+<li>十六进制中的数位。</li>
+<li>可以岀现在一个合法的英语句子后面的字符集。</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>请写出一个和字符串<span class="math-inline">\(&quot;\backslash\)</span>匹配的正则表达式。</p>
+<p><span class="math-inline">\(&quot;\backslash\backslash\)</span></p>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>试证明：对于每个带有补集字符类的正则表达式，都存在一个等价的不含补集字符类的正则表达式。</p>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>试证明：对于每一个包含重复运算符的正则表达式，都存在一个等价的不包含重复运算符的正则表达式。</p>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>试证明：对于每一个包括<span class="math-inline">\(&quot;\)</span>和<span class="math-inline">\(\$\)</span>运算符的正则表达式，都存在一个等价的不包含这些运算符的正则表达式。</p>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>如何使用只包含并、连接和闭包运算符的正则表达式来表示<code>sh</code>文件名表达式？</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>表达式</th>
+<th>匹配</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">\(&#39;s&#39;\)</span></td>
+<td>串<span class="math-inline">\(s\)</span>的字面值</td>
+<td><span class="math-inline">\(&#39;\backslash&#39;\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(\backslash c\)</span></td>
+<td>字符<span class="math-inline">\(c\)</span>的字面值</td>
+<td><span class="math-inline">\(\backslash &#39;\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(*\)</span></td>
+<td>任何串</td>
+<td><span class="math-inline">\(*.o\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(?\)</span></td>
+<td>任何字符</td>
+<td><span class="math-inline">\(sort1.?\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\([s]\)</span></td>
+<td><span class="math-inline">\(s\)</span>中的任何字符</td>
+<td><span class="math-inline">\(sort1.[cso]\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>SQL语言支持一种不成熟的模式描述方式，其中有两个具有特殊含义的字符：</p>
+<ul>
+<li>下划线<span class="math-inline">\(\_\)</span>表示任意一个字符；</li>
+<li>百分号<span class="math-inline">\(\%\)</span>表示包含0个或多个字符的串。</li>
+</ul>
+<p>此外，程序员还可以将任意一个字符定义为转义字符。那么，在<span class="math-inline">\(\_\)</span>、<span class="math-inline">\(\%\)</span>或者<span class="math-inline">\(e\)</span>之前加上一个<span class="math-inline">\(e\)</span>，就使得这个字符只表示它的字面值。假设我们已经知道哪个字符是转义字符，说明如何将任意SQL模式表示为一个正则表达式。</p>
+<p>对于<span class="math-inline">\(ec\)</span>，若<span class="math-inline">\(c\)</span>为正则元字符则输出<span class="math-inline">\(\backslash c\)</span>，否则输出<span class="math-inline">\(c\)</span>。</p>
+<p>对于<span class="math-inline">\(\_\)</span>和<span class="math-inline">\(\%\)</span>，输出<span class="math-inline">\(.\)</span>和<span class="math-inline">\(.*\)</span>。</p>
+</div>
+</div>
+<h2 id="3-4词法单元的识别">3.4词法单元的识别</h2>
+<h3 id="3-4-1状态转换图">3.4.1状态转换图</h3>
+<p>在本节中，我们用手工方式将正则表达式表示的模式转化为状态转换图。</p>
+<p><strong>状态转换图（transition diagram）</strong>有一组被称为<strong>状态（state）</strong>的结点或圆圈。我们可以将一个状态看作是对我们已经看到的位于<code>lexemeBegin</code>指针和<code>forward</code>指针之间的字符的总结，它包含了我们在进行词法分析时需要的全部信息。状态图中的<strong>边（edge）</strong>从图的一个状态指向另一个状态。</p>
+<blockquote>
+<p>目前同一符号最多只有一条从该状态离开的边。</p>
+</blockquote>
+<p>一些关于状态转换图的重要约定如下：</p>
+<ol>
+<li>某些状态称为<strong>接受状态</strong>或<strong>最终状态</strong>。这些状态表明已经找到了一个词素。用双层的圈来表示一个接受状态，并且如果该状态要执行一个动作，要将把这个动作附加到该接受状态上。</li>
+<li>当词法分析器因为多读了几个字符才确认匹配成功，标记这个接受态同等数量的<span class="math-inline">\(^*\)</span>。</li>
+<li>有一个状态被指定为开始状态，也称初始状态。</li>
+</ol>
+<p><img src="./pictures/image-20260923095048540.png" alt="image-20260923095048540" /></p>
+<h3 id="3-4-2保留字和标识符的识别">3.4.2保留字和标识符的识别</h3>
+<p>下面是一种寻找标识符的词素的状态转换图，但这个图也会把<code>if</code>，<code>else</code>判定为标识符：</p>
+<p><img src="./pictures/image-20260923095248857.png" alt="image-20260923095248857" /></p>
+<p>两种方法来处理那些看起来很像标识符的保留字：</p>
+<ul>
+<li>
+<p>初始化将各个保留字填入符号表中。符号表条目的某个字段会指明这些串不是标识符，并指出它们所代表的词法单元。当我们找到一个标识符时，如果该标识符尚未出现在符号表中，就会调用<span class="math-inline">\(installID\)</span>将此标识符放入符号表中，并返回一个指针，指向这个刚找到的词素所对应的符号表条目。</p>
+</li>
+<li>
+<p>为每个关键字建立单独的状态转换图。如下图。如果采用这个方法，我们必须设定词法单元之间的优先级，使得当一个词素同时匹配<span class="math-inline">\(\textbf{id}\)</span>的模式和关键字的模式时，优先识别保留字词法单元。</p>
+<p><img src="./pictures/image-20260923101055125.png" alt="image-20260923101055125" /></p>
+</li>
+</ul>
+<h3 id="3-4-3完成我们的例子">3.4.3完成我们的例子</h3>
+<p>以下是<span class="math-inline">\(\textbf{number}\)</span>的状态转换图：</p>
+<p><img src="./pictures/image-20260923101230831.png" alt="image-20260923101230831" /></p>
+<p>以下是空白符的状态转换图：</p>
+<p><img src="./pictures/image-20260923101507457.png" alt="image-20260923101507457" /></p>
+<h3 id="3-4-4基于状态转换图的词法分析器的体系结构">3.4.4基于状态转换图的词法分析器的体系结构</h3>
+<p>这个过程会很简单，以<span class="math-inline">\(\textbf{relop}\)</span>转换图为例：</p>
+<pre><code class="language-c++">TOKEN getRelop() {
+    TOKEN retToken = new(RELOP);
+    while(1) { /* repeat character processing until a return 
+                  or failure occurs */
+        switch(state) {
+            case 0: c = nextChar();
+                    if (c == &#39;&lt;&#39;) state = 1;
+                    else if (c == &#39;=&#39;) state = 5;
+                    else if (c == &#39;&gt;&#39;) state = 6;
+                    else fail(); /* lexeme is not a relop */
+                    break;
+            case 1: ...
+            ...
+            case 8: retract();
+                    retToken.attribute = GT;
+                    return(retToken);
+        }
+    }
+}
+</code></pre>
+<p>集成到整个词法分析器：</p>
+<ul>
+<li>词法分析器顺序地尝试各个词法单元的状态转换图。调用<code>fail()</code>时，重置<code>forward</code>指针并启动下一个状态转换图。</li>
+<li>并行地运行各个状态转换图，将下一个输入字符提供给所有的状态转换图。一般先取最长的和某个模式相匹配的输入前缀。</li>
+<li>将所有的状态转换图合并为一个图。允许合并后的状态转换图尽量读取输入，直到不存在下一个状态为止；然后像上一个方法取最长的和某个模式匹配的最长词素。</li>
+</ul>
+<h3 id="3-4-5练习">3.4.5练习</h3>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>给出练习3.3.2中各个正则表达式所描述的语言的状态转换图。</p>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>给出练习3.3.5中各个正则表达式所描述的语言的状态转换图。</p>
+</div>
+</div>
+<p>此时，本书介绍了Trie。在匹配<code>ababaa</code>的一条链，设置回退函数<span class="math-inline">\(f(s)\)</span>为匹配失败时回到的状态，回退时不移动指针：</p>
+<p><img src="./pictures/image-20260923110603275.png" alt="image-20260923110603275" /></p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>s</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">\(f(s)\)</span></td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>构造下列串的失效函数。</p>
+<ol>
+<li>
+<p><code>abababaab</code></p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>s</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>9</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">\(f(s)\)</span></td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+</div>
+</li>
+<li>
+<p><code>aaaaaa</code></p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>s</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">\(f(s)\)</span></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</li>
+<li>
+<p><code>abbaabb</code></p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>s</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">\(f(s)\)</span></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+</div>
+</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<pre><code class="language-c++">t = 0;
+f[1] = 0;
+for (s = 1; s &lt; n; s++) {
+    while (t &gt; 0 &amp;&amp; b[s + 1] != b[t + 1]) t = f[t];
+    if (b[s + 1] == b[t + 1]) {
+        t = t + 1;
+        f[s + 1] = t;
+    }
+    else f[s + 1] = 0;
+}
+</code></pre>
+<p>证明上述算法正确计算出了失效函数</p>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>说明上一段代码第4行的赋值语句<span class="math-inline">\(t=f(t)\)</span>最多被执行<span class="math-inline">\(n\)</span>次。进而说明整个算法的时间复杂度是<span class="math-inline">\(O(n)\)</span>。</p>
+</div>
+</div>
+<p>此时，本书介绍了KMP算法。</p>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>应用KMP算法判断关键字<code>ababaa</code>是否为下面字符串的子串：</p>
+<ol>
+<li><code>abababaab</code></li>
+<li><code>abababbaa</code></li>
+</ol>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>说明下述算法可以正确地指出输入关键字是否为一个给定字符串的子串。</p>
+<pre><code class="language-c++">s = 0;
+for (i = 1; i &lt;= m; i++) {
+    while(s &gt; 0 &amp;&amp; a[i] != b[s + 1]) s = f[s];
+    if (a[i] == b[s + 1]) s = s + 1;
+    if (s == n) return true;
+}
+return false;
+</code></pre>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>假设已经计算得到函数<span class="math-inline">\(f\)</span>且它的值存储在一个以<span class="math-inline">\(s\)</span>为下标的数组中，说明上述算法的时间复杂度为<span class="math-inline">\(O(m+n)\)</span>。</p>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>Fibonacci字符串的定义如下：</p>
+<ol>
+<li><span class="math-inline">\(\text{s}_1=\text{b}\)</span></li>
+<li><span class="math-inline">\(\text{s}_2=\text{a}\)</span></li>
+<li>当<span class="math-inline">\(k&gt;2\)</span>时，<span class="math-inline">\(\text{s}_k=\text{s}_{k-1}\text{s}_{k-2}\)</span></li>
+</ol>
+<p>求解：</p>
+<ol>
+<li><span class="math-inline">\(\text{s}_n\)</span>的长度</li>
+<li><span class="math-inline">\(\text{s}_6\)</span>的失效函数</li>
+<li><span class="math-inline">\(\text{s}_7\)</span>的失效函数</li>
+<li>说明任何<span class="math-inline">\(\text{s}_n\)</span>的失效函数都可以被表示为：<span class="math-inline">\(f(1)=f(2)=0\)</span>，且对于<span class="math-inline">\(2&lt;j\le|s_n|\)</span>，<span class="math-inline">\(f(j)=j-|s_{k-1}|\)</span>，其中<span class="math-inline">\(k\)</span>是使得<span class="math-inline">\(|s_k|\le j+1\)</span>的最大的整数。</li>
+<li>在KMP算法中，当我们试图确定关键字<span class="math-inline">\(s_k\)</span>是否出现在字符串<span class="math-inline">\(s_{k+1}\)</span>中时，最多会连续多少次调用失效函数？</li>
+</ol>
+</div>
+</div>
+<p>此时，本书介绍了Trie字典树。</p>
+<p><img src="./pictures/image-20260923191340893.png" alt="image-20260923191340893" /></p>
+<p>通用Trie树的失效函数的定义如下。假设<span class="math-inline">\(s\)</span>是对应于串<span class="math-inline">\(b_1b_2\dots b_n\)</span>的状态，那么状态<span class="math-inline">\(f(s)\)</span>对应于最长的、既是串<span class="math-inline">\(b_1b_2\dots b_n\)</span>的后缀又是某个关键字的前缀的字符串。例如，上图trie树的失效函数为：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>s</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>9</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">\(f(s)\)</span></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>0</td>
+<td>3</td>
+<td>0</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>修改最初构造失效函数的算法，使它可以计算通用trie树的失效函数。</p>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>为下面的关键字集合构造trie以及失效函数。</p>
+<ol>
+<li><code>aaa</code>、<code>abaaa</code>和<code>ababaaa</code>。</li>
+<li><code>all</code>、<code>fall</code>、<code>fatal</code>、<code>llama</code>和<code>lame</code>。</li>
+<li><code>pipe</code>、<code>pet</code>、<code>item</code>、<code>temper</code>和<code>perpetual</code>。</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>说明上上个问题中所设计的算法的运行时间和所有关键字长度的总和成线性关系。</p>
+</div>
+</div>
+<h2 id="3-5词法分析器生成工具lex">3.5词法分析器生成工具Lex</h2>
+<p>在本节中，我们将介绍一个名为Lex的工具。它支持使用正则表达式来描述各个词法单元的模式，由此给出一个词法分析器的规约。</p>
+<p>Lex工具的输入表示方法称为<strong>Lex语言（Lex language）</strong>，而工具本身则称为<strong>Lex编译器（Lex compiler）</strong>。这里我们只学习Lex语言。</p>
+<h3 id="3-5-1lex的使用">3.5.1Lex的使用</h3>
+<p><img src="./pictures/image-20260923192610759.png" alt="image-20260923192610759" /></p>
+<p><code>a. out</code>通常是一个被语法分析器调用的子例程，返回可能出现的某个词法单元名的编码。而词法单元的属性值，不管它是一个数字编码，还是一个指向符号表的指针，或者什么都没有，都保存在全局变量<code>yylval</code>中。这个变量由词法分析器和语法分析器共享。</p>
+<h3 id="3-5-2lex程序的结构">3.5.2Lex程序的结构</h3>
+<p>一个Lex程序具有如下形式：</p>
+<pre><code>声明部分
+%%
+转换规则
+%%
+辅助函数
+</code></pre>
+<p>声明部分包括变量和<strong>明示常量（manifest constant）</strong>的声明和3. 3. 4节中描述的正则定义。</p>
+<p>Lex程序的每个转换规则具有如下形式：</p>
+<div class="math-display">\[
+\text{模式}\{动作\}
+\]</div>
+<p>模式是一个正则表达式，使用正则定义。动作是代码片段，通常是用C语言编写。</p>
+<p>辅助函数部分包含各个动作需要使用的所有辅助函数。一种方法是将这些函数单独编译，与词法分析器的代码一起装载。</p>
+<p><strong>工作流程：</strong></p>
+<ul>
+<li>当词法分析器被语法分析器调用时，词法分析器开始从余下的输入中逐个读取字符，直到它发现了最长的与某个模式<span class="math-inline">\(P_i\)</span>匹配的前缀。</li>
+<li>词法分析器执行相关的动作<span class="math-inline">\(A_i\)</span>，继续寻找其他的词素，直到某个动作将控制返回给语法分析器。</li>
+<li>词法分析器只向语法分析器返回词法单元名。必要时可以利用共享的整型变量<code>yylval</code>传递有关这个词素的附加信息。</li>
+</ul>
+<p>以下是一个例子，不作讲解：</p>
+<pre><code class="language-lex">%{
+    /* definitions of manifest constants
+    LT, LE, EQ, NE, GT, GE,
+    IF, THEN, ELSE, ID, NUMBER, RELOP */
+%}
+
+/* regular definitions */
+delim    [ \t\n]
+ws       {delim}+
+letter   [A-Za-z]
+digit    [0-9]
+id       {letter}({letter}|{digit})*
+number   {digit}+(\.{digit}+)?(E[+-]?{digit}+)?
+
+%%
+
+{ws}     {/* * no action and no return */}
+if       {return(IF);}
+then     {return(THEN);}
+else     {return(ELSE);}
+{id}     {yylval = (int) installID(); return(ID);}
+{number} {yylval = (int) installNum(); return(NUMBER);}
+&quot;&lt;&quot;      {yylval = LT; return(RELOP);}
+&quot;&lt;=&quot;     {yylval = LE; return(RELOP);}
+&quot;=&quot;      {yylval = EQ; return(RELOP);}
+&quot;&lt;&gt;&quot;     {yylval = NE; return(RELOP);}
+&quot;&gt;&quot;      {yylval = GT; return(RELOP);}
+&quot;&gt;=&quot;     {yylval = GE; return(RELOP);}
+
+%%
+
+int installID() {/* function to install the lexeme, whose
+                    first character is pointed to by yytext,
+                    and whose length is yyleng, into the
+                    symbol table and return a pointer thereto */
+}
+
+int installNum() {/* similar to installID, but puts numer-
+                     ical constants into a separate table */
+}
+</code></pre>
+<h3 id="3-5-3lex中的冲突解决">3.5.3Lex中的冲突解决</h3>
+<p>当输入的多个前缀与一个或多个模式匹配时，Lex用如下规则选择正确的词素：</p>
+<ol>
+<li>总是选择最长的前缀。</li>
+<li>如果最长的可能前缀与多个模式匹配，总是选择在Lex程序中先被列出的模式。</li>
+</ol>
+<h3 id="3-5-4向前看运算符">3.5.4向前看运算符</h3>
+<p>涉及到Lex的编写，我们不考察这个。</p>
+<h3 id="3-5-5练习">3.5.5练习</h3>
+<p>略。</p>
+<h2 id="3-6有穷自动机">3.6有穷自动机</h2>
+<p>自动机在本质上是与状态转换图类似的图，但有几点不同：</p>
+<ol>
+<li>有穷自动机是<strong>识别器（recognizer）</strong>，它们只能对每个可能的输入串简单地回答<strong>是</strong>或<strong>否</strong>。</li>
+<li>有穷自动机分为两类：
+<ol>
+<li><strong>非确定有穷自动机（Nondeterministic Finite Automata，NFA）</strong>一个符号可以标记离开同一状态的多条边，并且空串<span class="math-inline">\(\epsilon\)</span>也可以作为标号。</li>
+<li><strong>确定的有穷自动机（Deterministic Finite  Automata，DFA）</strong>有且只有一条离开该状态、以该符号为标号的边。</li>
+</ol>
+</li>
+</ol>
+<p><strong>它们能识别的语言等价于能用正则表达式描述的语言的集合</strong>。称为<strong>正则语言（regular language）</strong>。</p>
+<h3 id="3-6-1非确定有穷自动机">3.6.1非确定有穷自动机</h3>
+<p>包含：</p>
+<ol>
+<li>有穷状态集合<span class="math-inline">\(S\)</span>。</li>
+<li>输入符号集合<span class="math-inline">\(\Sigma\)</span>，又称<strong>输入字母表（input alphabet）</strong>，不包括<span class="math-inline">\(\epsilon\)</span>。</li>
+<li>一个<strong>转换函数（transition function）</strong>，它为每个状态和<span class="math-inline">\(\Sigma\cup\{\epsilon\}\)</span>中的每个符号都给出了相应的<strong>后继状态（next state）</strong>的集合。</li>
+<li>初始状态<span class="math-inline">\(s_0\)</span>。</li>
+<li>接受状态集合<span class="math-inline">\(F\)</span>。</li>
+</ol>
+<p>NFA还是DFA都可以表示为一张转换图<strong>（transition graph）</strong>。</p>
+<p>以下是一个匹配<span class="math-inline">\((\textbf{a}|\textbf{b})^*\textbf{abb}\)</span>的NFA转换图。：</p>
+<p><img src="./pictures/image-20260923204358474.png" alt="image-20260923204358474" /></p>
+<h3 id="3-6-2转换表">3.6.2转换表</h3>
+<p>作为一个工具很容易理解：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th><span class="math-inline">\(a\)</span></th>
+<th><span class="math-inline">\(b\)</span></th>
+<th><span class="math-inline">\(c\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><span class="math-inline">\({0,1}\)</span></td>
+<td><span class="math-inline">\({0}\)</span></td>
+<td><span class="math-inline">\(\emptyset\)</span></td>
+</tr>
+<tr>
+<td>1</td>
+<td><span class="math-inline">\(\emptyset\)</span></td>
+<td><span class="math-inline">\({2}\)</span></td>
+<td><span class="math-inline">\(\emptyset\)</span></td>
+</tr>
+<tr>
+<td>2</td>
+<td><span class="math-inline">\(\emptyset\)</span></td>
+<td><span class="math-inline">\({3}\)</span></td>
+<td><span class="math-inline">\(\emptyset\)</span></td>
+</tr>
+<tr>
+<td>3</td>
+<td><span class="math-inline">\(\emptyset\)</span></td>
+<td><span class="math-inline">\(\emptyset\)</span></td>
+<td><span class="math-inline">\(\emptyset\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="3-6-3自动机中输入字符串的接受">3.6.3自动机中输入字符串的接受</h3>
+<p>只要存在<strong>某条其标号序列为某符号串的路径</strong>能够从开始状态到达某个接受状态，NFA就接受这个符号串。</p>
+<p><img src="./pictures/image-20260923204645200.png" alt="image-20260923204645200" /></p>
+<p><img src="./pictures/image-20260923205415006.png" alt="image-20260923205415006" /></p>
+<h3 id="3-6-4确定的有穷自动机">3.6.4确定的有穷自动机</h3>
+<p>如果我们使用转换表来表示一个DFA，那么表中的每个表项就是一个状态。因此，我们可以不使用<span class="math-inline">\(\{\}\)</span>就可以写出这个状态。</p>
+<p>在构造词法分析器的时候，我们真正实现或模拟的是DFA。</p>
+<h3 id="3-6-5练习">3.6.5练习</h3>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>回顾3.4.5节中计算KMP算法的失效函数。</p>
+<p>说明在已知失效函数的情况下，如何根据已知的关键字<span class="math-inline">\(b_1b_2\dots b_n\)</span>构造出一个具有<span class="math-inline">\(n+1\)</span>个状态的DFA，该DFA可以识别语言<span class="math-inline">\(^*b_1b_2\dots b_n\)</span>。更进一步，证明构造这个DFA的时间复杂度是<span class="math-inline">\(O(n)\)</span>。</p>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>为3.3.6节中的每一个语言设计一个DFA或NFA。</p>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>找出下图所示的NFA中所有标号为<code>aabb</code>的路径。这个NFA接受<code>aabb</code>吗？</p>
+<p><img src="./pictures/image-20260923205443460.png" alt="image-20260923205443460" /></p>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>找出下图所示的NFA中所有标号为<code>aabb</code>的路径。这个NFA接受<code>aabb</code>吗？</p>
+<p><img src="./pictures/image-20260923205545331.png" alt="image-20260923205545331" /></p>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>给出图3-26，图3-29，图3-30的转换表。</p>
+</div>
+</div>
+<h2 id="3-7从正则表达式到自动机">3.7从正则表达式到自动机</h2>
+<p>我们将首先介绍如何把NFA转化为DFA。这种称为<strong>子集构造法</strong>的技术会给出一个直接模拟NFA的算法。接着，我们将说明如何把正则表达式转换为NFA。最后权衡考虑不同转换方法。</p>
+<h3 id="3-7-1从nfa到dfa的转换">3.7.1从NFA到DFA的转换</h3>
+<blockquote>
+<p>基于自动机的词法分析方法的处理能力部分源于如下事实：对于一个真实的语言，它的NFA和DFA的状态数量大致相同，状态数量呈指数关系的情形尚未在实践中出现过。</p>
+</blockquote>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<p><strong>输入：</strong>一个NFA <span class="math-inline">\(N\)</span>。</p>
+<p><strong>输出：</strong>一个接受同样语言的DFA <span class="math-inline">\(D\)</span>。</p>
+<p><strong>方法：</strong><span class="math-inline">\(D\)</span>的每个状态是一个NFA状态集合。</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">\(\epsilon-closure(s)\)</span></td>
+<td>能够从NFA的状态<span class="math-inline">\(s\)</span>开始只通过<span class="math-inline">\(\epsilon\)</span>转换到达的NFA状态集合</td>
+</tr>
+<tr>
+<td><span class="math-inline">\(\epsilon-closure(T)\)</span></td>
+<td>能够从T中某个NFA状态<span class="math-inline">\(s\)</span>开始只通过<span class="math-inline">\(\epsilon\)</span>转换到达的NFA状态集合，即<span class="math-inline">\(\cup_{s\in T}\epsilon-closure(s)\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(move(T,a)\)</span></td>
+<td>能够从<span class="math-inline">\(T\)</span>中某个状态<span class="math-inline">\(s\)</span>出发通过标号为<span class="math-inline">\(a\)</span>的转换到达的<span class="math-inline">\(NFA\)</span>状态的集合</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>构造<span class="math-inline">\(D\)</span>的状态集合<span class="math-inline">\(Dstates\)</span>和<span class="math-inline">\(D\)</span>的转换函数<span class="math-inline">\(Dtran\)</span>：</p>
+<div class="math-display">\[
+\begin{align}
+&amp;\text{一开始, }\epsilon-closure(s_0)\text{是}Dstates\text{中的唯一状态, 且它未加标记;}\\
+&amp;\textbf{while}\text{(在}Dstates\text{中有一个未标记状态}T\text{)}\{\\
+&amp;\qquad\text{给}T\text{加上标记;}\\
+&amp;\qquad\textbf{for}\text{(每个输入符号}a\text{)}\{\\
+&amp;\qquad\qquad U=\epsilon-closure(move(T,a));\\
+&amp;\qquad\qquad\textbf{if}(U\text{不在}Dstates\text{中})\\
+&amp;\qquad\qquad\qquad\text{将}U\text{加入到}Dstates\text{中, 且不加标记;}\\
+&amp;\qquad\qquad Dtran[T,a]=U;\\
+&amp;\qquad\}\\
+&amp;\}
+\end{align}
+\]</div>
+<p>其中计算<span class="math-inline">\(\epsilon-closure(T)\)</span>：</p>
+<div class="math-display">\[
+\begin{align}
+&amp;\text{将}T\text{的所有状态压入}stack\text{中;}\\
+&amp;\text{将}\epsilon-closure(T)\text{初始化为}T\text{;}\\
+&amp;\textbf{while}(stack\text{非空}) \{\\
+&amp;\qquad\text{将栈顶元素}t\text{弹出栈中;}\\
+&amp;\qquad\textbf{for(毎个满足如下条件的}u\text{:从}t\text{出发有一个标号为}\epsilon\text{的转换到达状态}u)\\
+&amp;\qquad\qquad\textbf{if}(u\text{不在}\epsilon-closure(T)\text{中})\{\\
+&amp;\qquad\qquad\qquad\text{将}u\text{加入到}\epsilon-closure(T)\text{中;}\\
+&amp;\qquad\qquad\qquad\text{将}u\text{压入栈中;}\\
+&amp;\qquad\qquad\}\\
+&amp;\}
+\end{align}
+\]</div>
+</div>
+</div>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<p>以下是以<span class="math-inline">\((\textbf{a}|\textbf{b})^*\textbf{abb}\)</span>为接受语言的NFA的例子：<img src="./pictures/image-20260923214904289.png" alt="image-20260923214904289" /></p>
+<ul>
+<li>
+<p>D的开始状态<span class="math-inline">\(A\)</span>是<span class="math-inline">\(\epsilon-closure(0)\)</span>即<span class="math-inline">\(A=\{0,1,2,4,7\}\)</span>。</p>
+</li>
+<li>
+<p><span class="math-inline">\(Dtran[A,a]=\epsilon-closure(move(A,a))\)</span>，<span class="math-inline">\(move(A,a)=\{3,8\}\)</span>，<span class="math-inline">\(Dtran[A,b]=\epsilon-closure(move(A,b))\)</span>，<span class="math-inline">\(move(A,b)=\{5\}\)</span>，</p>
+<p><span class="math-inline">\(Dtran[A,a]=\{1,2,3,4,6,7,8\}=B\)</span>，<span class="math-inline">\(Dtran[A,b]=\{1,2,4,6,7\}=C\)</span>。</p>
+</li>
+<li>
+<p>继续处理下去：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>NFA状态</th>
+<th>DFA状态</th>
+<th>a</th>
+<th>b</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">\(\{0,1,2,4,7\}\)</span></td>
+<td><span class="math-inline">\(A\)</span></td>
+<td><span class="math-inline">\(B\)</span></td>
+<td><span class="math-inline">\(C\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(\{1,2,3,4,6,7,8\}\)</span></td>
+<td><span class="math-inline">\(B\)</span></td>
+<td><span class="math-inline">\(B\)</span></td>
+<td><span class="math-inline">\(D\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(\{1,2,4,5,6,7\}\)</span></td>
+<td><span class="math-inline">\(C\)</span></td>
+<td><span class="math-inline">\(B\)</span></td>
+<td><span class="math-inline">\(C\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(\{1,2,4,5,6,7,9\}\)</span></td>
+<td><span class="math-inline">\(D\)</span></td>
+<td><span class="math-inline">\(B\)</span></td>
+<td><span class="math-inline">\(E\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(\{1,2,4,5,6,7,10\}\)</span></td>
+<td><span class="math-inline">\(E\)</span></td>
+<td><span class="math-inline">\(B\)</span></td>
+<td><span class="math-inline">\(C\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</li>
+</ul>
+</div>
+</div>
+<h3 id="3-7-2nfa的模拟">3.7.2NFA的模拟</h3>
+<p>照着上面提供的思路，模拟一个NFA可以如下进行：</p>
+<div class="math-display">\[
+\begin{align}
+&amp;S=\epsilon-closure(s_0);\\
+&amp;c=nextChar();\\
+&amp;\textbf{while}(c!=\textbf{eof})\{\\
+&amp;\qquad S=\epsilon-closure(move(S,c));\\
+&amp;\qquad c=nextChar();\\
+&amp;\}\\
+&amp;\textbf{if}(S\cap F!=\emptyset)\textbf{return }\text{&quot;yes&quot;;}\\
+&amp;\textbf{else return }\text{&quot;no&quot;;}
+\end{align}
+\]</div>
+<h3 id="3-7-3nfa模拟的效率">3.7.3NFA模拟的效率</h3>
+<p>可以证明有方法可以让上述算法第四行运行时间<span class="math-inline">\(O(n+m)\)</span>，其余部分<span class="math-inline">\(O(1)\)</span>。</p>
+<h3 id="3-7-4从正则表达式构造nfa">3.7.4从正则表达式构造NFA</h3>
+<p><strong>McMaughton-Yamada-Thompson</strong>算法：</p>
+<p>构造一个NFA的规则分为基本规则和归纳规则两组。基本规则处理不包含运算符的子表达式，而归纳规则根据一个给定表达式的直接子表达式的NFA构造出这个表达式的NFA。</p>
+<p><strong>基本规则</strong>：对于表达式<span class="math-inline">\(\epsilon\)</span>，构造：</p>
+<p><img src="./pictures/image-20260929094533224.png" alt="image-20260929094533224" /></p>
+<p>对于表达式<span class="math-inline">\(a\in\Sigma\)</span>，构造：</p>
+<p><img src="./pictures/image-20260929094616790.png" alt="image-20260929094616790" /></p>
+<p><strong>归纳规则</strong>：假设正则表达式<span class="math-inline">\(s\)</span>和<span class="math-inline">\(t\)</span>的NFA分别为<span class="math-inline">\(N(s)\)</span>和<span class="math-inline">\(N(t)\)</span>。</p>
+<ol>
+<li>
+<p>假设<span class="math-inline">\(r=s|t\)</span>，<span class="math-inline">\(N(r)\)</span>可以如图构造得到：</p>
+<p><img src="./pictures/image-20260929094854621.png" alt="image-20260929094854621" /></p>
+</li>
+<li>
+<p>假设<span class="math-inline">\(r=st\)</span>，<span class="math-inline">\(N(r)\)</span>可以如图构造得到：</p>
+<p><img src="./pictures/image-20260929100217060.png" alt="image-20260929100217060" /></p>
+</li>
+<li>
+<p>假设<span class="math-inline">\(r=s^*\)</span>，<span class="math-inline">\(N(r)\)</span>可以如图构造得到：</p>
+<p><img src="./pictures/image-20260929100250091.png" alt="image-20260929100250091" /></p>
+</li>
+<li>
+<p>假设<span class="math-inline">\(r=s\)</span>，<span class="math-inline">\(N(r)\)</span>就是<span class="math-inline">\(N(s)\)</span>。</p>
+</li>
+</ol>
+<p>该算法构造得到的NFA具有一些性质：</p>
+<ol>
+<li><span class="math-inline">\(N(r)\)</span>的状态数最多为<span class="math-inline">\(r\)</span>中出现的运算符和运算分量的总数的<span class="math-inline">\(2\)</span>倍。</li>
+<li><span class="math-inline">\(N(r)\)</span>有且只有一个开始状态和一个接受状态。</li>
+<li><span class="math-inline">\(N(r)\)</span>中除接受状态之外的每个状态要么有一条其标号为<span class="math-inline">\(\Sigma\)</span>中符号的出边，要么有两条标号为<span class="math-inline">\(\epsilon\)</span>的出边。</li>
+</ol>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<p>构造<span class="math-inline">\(r=(\textbf{a}|\textbf{b})^*\textbf{abb}\)</span>构造一个NFA。如下是它的语法分析树：</p>
+<p><img src="./pictures/image-20260929101652655.png" alt="image-20260929101652655" /></p>
+<p>以下给出几个例子用于理解上述算法：</p>
+<p><img src="./pictures/image-20260929101805772.png" alt="image-20260929101805772" /></p>
+<p><img src="./pictures/image-20260929101823366.png" alt="image-20260929101823366" /></p>
+<p><img src="./pictures/image-20260929101838394.png" alt="image-20260929101838394" /></p>
+</div>
+</div>
+<h3 id="3-7-5字符串处理算法的效率">3.7.5字符串处理算法的效率</h3>
+<p>要模拟一个NFA的运行所需的时间与<span class="math-inline">\(|x|\)</span>和该NFA的转换图的大小的乘积成正比。很明显，用DFA来模拟比用NFA模拟更快，因此我们可能会怀疑模拟一个NFA到底有没有意义。</p>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<p><span class="math-inline">\(L_n=(\textbf{a}|\textbf{b})^*\textbf{a}(\textbf{a}|\textbf{b})^{n-1}\)</span>。很容易构造出一个具有<span class="math-inline">\(n+1\)</span>个状态的NFA。</p>
+<p><img src="./pictures/image-20260929103133694.png" alt="image-20260929103133694" /></p>
+<p>然而若构造DFA，状态数有<span class="math-inline">\(2^{n}\)</span>个：</p>
+<p>DFA为了判断未来读入字符时倒数第<span class="math-inline">\(n\)</span>个位置是否为<span class="math-inline">\(\textbf{a}\)</span>，必须记住最近读取的<span class="math-inline">\(n\)</span>个字符。可以理解为开始状态为<span class="math-inline">\(\textbf{bb}\dots(\textbf{a}|\textbf{b})\)</span>，接受状态是<span class="math-inline">\(\textbf{a}\dots\)</span>，每个状态的转移就是左移一位当前状态并添加字符到状态右侧。只需要证明状态之间不可合并。</p>
+<p>假设状态<span class="math-inline">\(x,y\in\{\textbf{a},\textbf{b}\}^n\)</span>，<span class="math-inline">\(x_{n-k}=\textbf{a}，y_{n-k}=\textbf{b}\)</span>，此时追加<span class="math-inline">\(z=\textbf{b}^{n-k}\)</span>，也就是经过连续<span class="math-inline">\(n-k\)</span>个<span class="math-inline">\(\textbf{b}\)</span>转移状态后得到的串，一个是接受状态，一个不是接收状态。说明<span class="math-inline">\(x\)</span>和<span class="math-inline">\(y\)</span>不等价。</p>
+<p>根据Myhill-Nerode定理，不存在任何可被合并的状态。</p>
+</div>
+</div>
+<p>幸运的是，词法分析很少需要处理这种类型的模式，我们也不用担心会遇到状态数量出奇多的DFA。</p>
+<p>关于正则表达式的转换：</p>
+<p>如果字符串处理器被频繁使用，比如<strong>词法分析器</strong>，那么转换到DFA时付出的任何代价都是值得的。</p>
+<p>然而在另一些字符串处理应用中，例如<code>grep</code>，那么跳过构造的DFA步骤直接模拟NFA可能更加高效。</p>
+<hr />
+<p>正则表达式<span class="math-inline">\(r\)</span>和匹配的字符串<span class="math-inline">\(x\)</span>：</p>
+<ul>
+<li><span class="math-inline">\(r\)</span>转换得到一个NFA所花费的全部时间是<span class="math-inline">\(O(|r|)\)</span>。</li>
+<li>模拟这个NFA处理<span class="math-inline">\(x\)</span>花费时间<span class="math-inline">\(O(|r|\times|x|)\)</span>。</li>
+<li>这个NFA最多有<span class="math-inline">\(2|r|\)</span>个状态和<span class="math-inline">\(4|r|\)</span>个转换。</li>
+<li>NFA构造一个有<span class="math-inline">\(s\)</span>个状态的DFA时间<span class="math-inline">\(O(|r|^2s)\)</span>，通常<span class="math-inline">\(s\approx |r|\)</span>，尽管刚刚的例子中<span class="math-inline">\(s=2^{|r|}\)</span>。</li>
+</ul>
+<p>只有当<span class="math-inline">\(|x|\)</span>接近<span class="math-inline">\(|r|^3\)</span>的时候，我们才会考虑转换到DFA。</p>
+<h3 id="3-7-6练习">3.7.6练习</h3>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>将下列图中的NFA转换为DFA：</p>
+<ol>
+<li>图3-26</li>
+<li>图3-29</li>
+<li>图3-30</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>模拟下列图中的NFA在处理输入<span class="math-inline">\(aabb\)</span>时的过程。</p>
+<ol>
+<li>图3-29</li>
+<li>图3-30</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>将下列正则表达式转换成DFA。</p>
+<ol>
+<li><span class="math-inline">\((\textbf{a}|\textbf{b})^*\)</span></li>
+<li><span class="math-inline">\((\textbf{a}^*|\textbf{b}^*)^*\)</span></li>
+<li><span class="math-inline">\(((\epsilon|\textbf{a})\textbf{b}^*)^*\)</span></li>
+<li><span class="math-inline">\((\textbf{a}|\textbf{b})^*\textbf{abb}(\textbf{a}|\textbf{b})^*\)</span></li>
+</ol>
+</div>
+</div>
+<h2 id="3-8词法分析器生成工具的设计">3.8词法分析器生成工具的设计</h2>
+<h3 id="3-8-1生成的词法分析器的结构">3.8.1生成的词法分析器的结构</h3>
+<p><img src="./pictures/image-20260929141156419.png" alt="image-20260929141156419" /></p>
+<p>词法分析器的其他部分是由Lex根据Lex程序创建的组件组成的，包括</p>
+<ol>
+<li>表示自动机的一个转换表。</li>
+<li>由Lex编译器从Lex程序中直接拷贝到输出文件的函数。</li>
+<li>输入程序定义的动作。这些动作是一些代码片段，将在适当的时候由自动机模拟器调用。</li>
+</ol>
+<p>在构建自动机时，我们首先把Lex程序中的每个正则表达式转换为一个NFA。然后将这些NFA合并为一个NFA：</p>
+<p><img src="./pictures/image-20260929141429453.png" alt="image-20260929141429453" /></p>
+<p>形如：</p>
+<p><img src="./pictures/image-20260929141448043.png" alt="image-20260929141448043" /></p>
+<h3 id="3-8-2基于nfa的模式匹配">3.8.2基于NFA的模式匹配</h3>
+<p>在模拟NFA运行的过程中，最终会到达一个没有后续状态的输入点，此后的状态集将一直为空。所以，我们可以判定最长前缀是什么。</p>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<p>我们以上一张图的NFA为例，处理输入<span class="math-inline">\(aaba\)</span>，会有如下状态集序列。<img src="./pictures/image-20260929142326602.png" alt="image-20260929142326602" /></p>
+<p>前缀<span class="math-inline">\(aab\)</span>是最长的使我们到达某个接受状态的前缀。因此我们选择<span class="math-inline">\(aab\)</span>作为被识别的词素，并且执行<span class="math-inline">\(A_3\)</span>。这个动作应该包含一个返回语句，向语法分析器指明已经找到了一个模式为<span class="math-inline">\(p_3=a^*b^+\)</span>的词法单元。</p>
+</div>
+</div>
+<h3 id="3-8-3词法分析器使用的dfa">3.8.3词法分析器使用的DFA</h3>
+<p>在DFA的每个状态中，如果该状态包含一个或多个NFA的接受状态，那么就要确定哪些模式的接受状态出现在此DFA状态中，并找出第一个这样的模式。</p>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<p>使用子集构造法构造上述NFA的DFA：</p>
+<p><img src="./pictures/image-20260929142954726.png" alt="image-20260929142954726" /></p>
+<p>假设输入为<span class="math-inline">\(abba\)</span>，处理输入时进入过的状态序列为0137、247、58、68。在读入最后一个a时，没有离开状态68的相应转换，因此对应于模式<span class="math-inline">\(p_2=\textbf{abb}\)</span>。</p>
+</div>
+</div>
+<h3 id="3-8-4实现向前看运算符">3.8.4实现向前看运算符</h3>
+<p><span class="math-inline">\(r_1/r_2\)</span>这种匹配，必须把指针退回到<span class="math-inline">\(r_1\)</span>结束的地方。</p>
+<p>NFA匹配时，通常把<span class="math-inline">\(/\)</span>作为<span class="math-inline">\(\epsilon\)</span>，匹配完<span class="math-inline">\(r_2\)</span>后回退到匹配<span class="math-inline">\(r_1\)</span>时的状态。</p>
+<p><span class="math-inline">\(/\)</span>是不存在的，所以<span class="math-inline">\(r_1r_2\)</span>可能有多种插入<span class="math-inline">\(/\)</span>的方式使得<span class="math-inline">\(r_1&#39;/r_2&#39;\)</span>被匹配。我们取<span class="math-inline">\(r_1&#39;\)</span>最长的匹配。</p>
+<div class="callout callout-tip">
+<div class="callout-title">Tip</div>
+<div class="callout-body">
+<p>匹配<span class="math-inline">\(IF(a==b)\{\}\)</span>，NFA为</p>
+<p><img src="./pictures/image-20260929144525659.png" alt="image-20260929144525659" /></p>
+<p>当进入状态6时，我们需要向回扫描到最晚出现的状态2才可以找到词素<span class="math-inline">\(IF\)</span>。</p>
+</div>
+</div>
+<h3 id="3-8-5练习">3.8.5练习</h3>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>假设我们有词法单元：关键字<span class="math-inline">\(if\)</span>和标识符，后者表示除<span class="math-inline">\(if\)</span>之外的所有由字母组成的串。请给出：</p>
+<ol>
+<li>识别这些词法单元的NFA。</li>
+<li>识别这些词法单元的DFA。</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>对如下的词法单元重复练习刚刚的练习：</p>
+<ol>
+<li>关键字<span class="math-inline">\(while\)</span>。</li>
+<li>关键字when。</li>
+<li>标识符，它代表以字母开头、由字母和数位组成的字符串。</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>假设我们修正DFA的定义，使得每个状态在每个输入符号上有零个或一个转换。那么，有些正则表达式就可以具有相比按标准定义构造得到的DFA而言更小的DFA。给出这种正则表达式的一个例子。</p>
+</div>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>设计一个算法来识别形如<span class="math-inline">\(r_1/r_2\)</span>的Lex向前看模式，其中<span class="math-inline">\(r_1\)</span>和<span class="math-inline">\(r_2\)</span>都是正则表达式。说明该算法如何处理如下输入：</p>
+<ol>
+<li><span class="math-inline">\((abcd|abc)/d\)</span></li>
+<li><span class="math-inline">\((a|ab)/ba\)</span></li>
+<li><span class="math-inline">\(aa^*/a^*\)</span></li>
+</ol>
+</div>
+</div>
+<h2 id="3-9基于dfa的模式匹配器的优化">3.9基于DFA的模式匹配器的优化</h2>
+<h3 id="3-9-1nfa的重要状态">3.9.1NFA的重要状态</h3>
+<p>如果一个NFA状态有一个标号非<span class="math-inline">\(\epsilon\)</span>的离开转换，那么我们称这个状态是<strong>重要状态（important state）</strong>。在子集构造法的应用过程中，两个NFA状态集合可以被认为是一致的当且仅当它们：</p>
+<ol>
+<li>具有相同的的重要状态。</li>
+<li>要么都包含接受状态，要么都不包含接受状态。</li>
+</ol>
+<p>此外，每个重要状态对应于正则表达式中的某个运算分量。</p>
+<p>我们可以在一个正则表达式<span class="math-inline">\(r\)</span>的右端连接一个独特的右端结束标记符<span class="math-inline">\(\#\)</span>，使得<span class="math-inline">\(r\)</span>的接受状态增加一个在<span class="math-inline">\(\#\)</span>上的转换，使之成为<span class="math-inline">\((r)\#\)</span>的NFA的重要状态。</p>
+<p><img src="./pictures/image-20260929153337640.png" alt="image-20260929153337640" /></p>
+<h3 id="3-9-2根据抽象语法树计算得到的函数">3.9.2根据抽象语法树计算得到的函数</h3>
+<p>要从一个正则表达式直接构造出DFA，我们要首先构造它的抽象语法树，然后计算如下四个函数：</p>
+<ol>
+<li><span class="math-inline">\(nullable(n)\)</span>：以<span class="math-inline">\(n\)</span>为根的子树代表的语言是否包含空串<span class="math-inline">\(\epsilon\)</span>。</li>
+<li><span class="math-inline">\(firstpos(n)\)</span>：在匹配以<span class="math-inline">\(n\)</span>为根的子树时，第一个字符可能出现的位置集合。</li>
+<li><span class="math-inline">\(lastpos(n)\)</span>：在匹配以<span class="math-inline">\(n\)</span>为根的子树时，最后一个字符可能出现的位置集合。</li>
+<li><span class="math-inline">\(followpos(p)\)</span>：在某个合法匹配序列中，紧跟在位置<span class="math-inline">\(p\)</span>后面可以被匹配的位置集合。</li>
+</ol>
+<blockquote>
+<p>后续内容不是笔者课程涉及内容，故不撰述，如有需要，请阅读原教材。</p>
+</blockquote>
+<h3 id="3-9-9练习">3.9.9练习</h3>
+<div class="callout callout-warning">
+<div class="callout-title">Warning</div>
+<div class="callout-body">
+<p>为下列的正则表达式构造最少状态DFA：</p>
+<ol>
+<li><span class="math-inline">\((\textbf{a}|\textbf{b})^*\textbf{a}(\textbf{a}|\textbf{b})\)</span></li>
+<li><span class="math-inline">\((\textbf{a}|\textbf{b})^*\textbf{a}(\textbf{a}|\textbf{b})(\textbf{a}|\textbf{b})\)</span></li>
+<li><span class="math-inline">\((\textbf{a}|\textbf{b})^*\textbf{a}(\textbf{a}|\textbf{b})(\textbf{a}|\textbf{b})(\textbf{a}|\textbf{b})\)</span></li>
+</ol>
+</div>
+</div>
+
+    </main>
+  </div>
+</body>
+</html>
