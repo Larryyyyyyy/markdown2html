@@ -11,7 +11,7 @@ const DEFAULT_SAMPLE: &str = r#"
 
 fn main() {
     let html = markdown2html::compile_page(&crate::DEFAULT_SAMPLE, "Test.html");
-    let _ = crate::fs::write("/mnt/d/desktop/1.html", html);
+    let _ = crate::fs::write("./test_output.html", html);
 }
 
 #[cfg(test)]
